@@ -1,0 +1,41 @@
+name: Publish release assets
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Existing release tag
+        required: true
+        type: string
+      staging_ref:
+        description: Temporary branch containing the APK
+        required: true
+        type: string
+      asset_path:
+        description: APK path inside the temporary branch
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout workflow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Checkout staged APK
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.staging_ref }}
+          path: staged
+          persist-credentials: false
+      - name: Attach APK to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag_name }}
+          files: staged/${{ inputs.asset_path }}
+          overwrite_files: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
