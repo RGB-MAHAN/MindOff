@@ -1,10 +1,13 @@
-name: Android build and release
+name: Android CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,14 +17,23 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Test and build APK
-        run: ./gradlew testDebugUnitTest assembleDebug --no-daemon
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Validate embedded app JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path('app/src/main/assets/app.html').read_text()
+          scripts = re.findall(r'<script\b[^>]*>(.*?)</script\s*>', html, re.S | re.I)
+          if len(scripts) != 1 or not html.rstrip().endswith('</html>'):
+              raise SystemExit('MindOff HTML structure is invalid')
+          Path('/tmp/mindoff-inline.js').write_text('\n;\n'.join(scripts))
+          PY
+          node --check /tmp/mindoff-inline.js
+      - name: Test and build release APK
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
       - uses: actions/upload-artifact@v4
         with:
-          name: mindoff-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v1.2.0
-          name: MindOff 1.2.0
-          files: app/build/outputs/apk/debug/app-debug.apk
+          name: mindoff-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error

@@ -1649,3 +1649,7 @@ function renderSleep(){const el=document.getElementById('screen-sleep'),logs=[..
 /* delete individually: sleep + urge */
 function deleteSleepLog(id){if(!confirm('این ثبت خواب حذف بشه؟'))return;state.sleepLogs=state.sleepLogs.filter(x=>x.id!==id);save();render(currentScreen)}
 function deleteUrgeLog(id){if(!confirm('این ثبت میل حذف بشه؟'))return;state.urgeLogs=state.urgeLogs.filter(x=>x.id!==id);save();render(currentScreen)}
+
+</script>
+</body>
+</html>
