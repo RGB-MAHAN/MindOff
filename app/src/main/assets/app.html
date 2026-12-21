@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>MindOff</title>
+<style>
+:root{
+  --bg:#F2F5F1; --surface:#FFFFFF; --surface-2:#EAEFE9; --ink:#20261F; --ink-dim:#5B6459;
+  --line:#DCE3D9; --accent:#4C7360; --accent-ink:#FFFFFF; --accent-soft:#DCEAE1;
+  --warn:#B9744F; --warn-soft:#F3E1D6; --danger:#B14C43; --danger-soft:#F5DEDB;
+  --gold:#A98338; --shadow: 0 1px 2px rgba(32,38,31,.06), 0 6px 20px rgba(32,38,31,.05);
+  --radius:14px; --radius-sm:9px; --font-scale:1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11150F; --surface:#181D15; --surface-2:#1F251A; --ink:#E9EEE4; --ink-dim:#9AA592;
+    --line:#2A3324; --accent:#79A98D; --accent-ink:#0E140D; --accent-soft:#243329;
+    --warn:#D89A73; --warn-soft:#3A2B20; --danger:#E08C83; --danger-soft:#3A2321;
+    --gold:#D8B364; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#11150F; --surface:#181D15; --surface-2:#1F251A; --ink:#E9EEE4; --ink-dim:#9AA592;
+  --line:#2A3324; --accent:#79A98D; --accent-ink:#0E140D; --accent-soft:#243329;
+  --warn:#D89A73; --warn-soft:#3A2B20; --danger:#E08C83; --danger-soft:#3A2321;
+  --gold:#D8B364; --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);}
+body{
+  font-family:system-ui, 'Noto Sans Arabic', 'Noto Sans', sans-serif;
+  font-size:calc(15px * var(--font-scale));
+  line-height:1.7;
+  overscroll-behavior-y:none;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select{font-family:inherit; font-size:inherit; color:inherit;}
+#app{max-width:520px; margin:0 auto; min-height:100vh; display:flex; flex-direction:column; position:relative;}
+.screen{display:none; padding:18px 16px 100px; animation:fadeIn .18s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+
+h1{font-size:1.5em; font-weight:700; margin:2px 0 4px;}
+h2{font-size:1.08em; font-weight:600; margin:0 0 10px;}
+h3{font-size:.98em; font-weight:600; margin:0 0 6px;}
+p{margin:0 0 8px; color:var(--ink-dim);}
+.muted{color:var(--ink-dim); font-size:.9em;}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin-bottom:12px; box-shadow:var(--shadow);}
+.card.flat{box-shadow:none;}
+.row{display:flex; align-items:center; gap:10px;}
+.row.between{justify-content:space-between;}
+.wrap{flex-wrap:wrap;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+
+.btn{border:none; border-radius:var(--radius-sm); padding:11px 16px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:transform .08s ease, opacity .15s ease;}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--accent); color:var(--accent-ink);}
+.btn-soft{background:var(--accent-soft); color:var(--accent);}
+.btn-ghost{background:transparent; color:var(--ink); border:1px solid var(--line);}
+.btn-warn{background:var(--warn-soft); color:var(--warn);}
+.btn-danger{background:var(--danger-soft); color:var(--danger);}
+.btn-block{width:100%;}
+.btn-sm{padding:7px 11px; font-size:.86em; border-radius:8px;}
+.btn:disabled{opacity:.45; cursor:default;}
+.icon-btn{background:var(--surface-2); border:none; width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink);}
+
+input[type=text], input[type=number], input[type=date], input[type=time], textarea, select{
+  width:100%; background:var(--surface-2); border:1px solid var(--line); border-radius:10px; padding:10px 12px; outline:none;
+}
+input:focus, textarea:focus, select:focus{border-color:var(--accent);}
+textarea{resize:vertical; min-height:70px;}
+label.field{display:block; margin-bottom:12px;}
+label.field span{display:block; font-size:.85em; color:var(--ink-dim); margin-bottom:5px;}
+
+.chip{display:inline-flex; align-items:center; padding:7px 12px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); font-size:.86em; cursor:pointer; margin:0 4px 4px 0;}
+.chip.active{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+.tag{display:inline-block; padding:2px 9px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-size:.76em; font-weight:600;}
+.tag.warn{background:var(--warn-soft); color:var(--warn);}
+
+.pri-high{color:var(--danger);} .pri-med{color:var(--warn);} .pri-low{color:var(--ink-dim);}
+
+.divider{height:1px; background:var(--line); margin:12px 0; border:none;}
+
+/* nav */
+#bottomnav{position:fixed; bottom:0; right:0; left:0; max-width:520px; margin:0 auto; background:var(--surface); border-top:1px solid var(--line); display:flex; padding:6px 4px calc(6px + env(safe-area-inset-bottom)); z-index:40;}
+.navbtn{flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px; color:var(--ink-dim); cursor:pointer; border-radius:10px;}
+.navbtn svg{width:21px; height:21px;}
+.navbtn.active{color:var(--accent);}
+.navbtn span{font-size:.68em; font-weight:600;}
+
+/* FAB */
+#fab{position:fixed; bottom:74px; left:16px; width:54px; height:54px; border-radius:50%; background:var(--accent); color:var(--accent-ink); border:none; box-shadow:var(--shadow); font-size:26px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:41;}
+@media (min-width:520px){#fab{left:calc(50% - 260px + 16px);}}
+
+/* sheet / modal */
+.overlay{position:fixed; inset:0; background:rgba(10,14,9,.42); display:none; align-items:flex-end; justify-content:center; z-index:60;}
+.overlay.show{display:flex;}
+.sheet{background:var(--bg); width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:16px 16px calc(20px + env(safe-area-inset-bottom)); max-height:88vh; overflow-y:auto; animation:up .2s ease;}
+@keyframes up{from{transform:translateY(24px); opacity:.4} to{transform:none; opacity:1}}
+.sheet-handle{width:38px; height:4px; background:var(--line); border-radius:99px; margin:0 auto 14px;}
+.sheet-close{position:absolute; top:14px; left:14px; background:var(--surface-2); border:none; width:32px; height:32px; border-radius:50%; cursor:pointer; color:var(--ink);}
+
+.quickgrid{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:6px;}
+.quickgrid button{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); padding:14px 6px; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; font-size:.84em; font-weight:600;}
+
+/* progress bar */
+.pbar{height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden;}
+.pbar > div{height:100%; background:var(--accent); border-radius:99px; transition:width .3s ease;}
+
+.empty{text-align:center; padding:30px 10px; color:var(--ink-dim);}
+.empty .big{font-size:2em; margin-bottom:6px;}
+
+.timerNum{font-size:3.4em; font-weight:800; text-align:center; letter-spacing:1px; font-variant-numeric:tabular-nums;}
+.pulse{width:14px; height:14px; border-radius:50%; background:var(--accent); animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:.5; transform:scale(.85)} 50%{opacity:1; transform:scale(1)}}
+
+.taskitem{border-bottom:1px solid var(--line); padding:12px 0;}
+.taskitem:last-child{border-bottom:none;}
+.check{width:22px; height:22px; border-radius:7px; border:2px solid var(--line); flex:none; display:flex; align-items:center; justify-content:center; cursor:pointer; background:var(--surface);}
+.check.done{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+.taskactions{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+
+.starrow{display:flex; gap:6px; direction:ltr; justify-content:flex-end;}
+.star{font-size:1.7em; cursor:pointer; color:var(--line);}
+.star.on{color:var(--gold);}
+
+.slider-wrap{padding:6px 2px;}
+input[type=range]{-webkit-appearance:none; width:100%; height:6px; border-radius:99px; background:var(--surface-2);}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--accent); cursor:pointer; border:3px solid var(--surface);}
+
+.banner{background:var(--accent-soft); color:var(--accent); border-radius:var(--radius-sm); padding:12px 14px; margin-bottom:12px; font-size:.92em;}
+.banner.warn{background:var(--warn-soft); color:var(--warn);}
+
+.toast{position:fixed; bottom:150px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:9px 18px; border-radius:99px; font-size:.86em; z-index:80; opacity:0; transition:opacity .25s ease; pointer-events:none;}
+.toast.show{opacity:1;}
+.lockscreen{position:fixed;inset:0;z-index:500;background:var(--bg);display:none;align-items:center;justify-content:center;padding:22px}.lockscreen.show{display:flex}.lockbox{width:min(430px,100%);background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.18);text-align:center}.locklogo{width:76px;height:76px;border-radius:22px;object-fit:cover;margin:auto auto 12px}.pininput{font-size:1.5em;text-align:center;letter-spacing:.35em}.secure-note{font-size:.84em;color:var(--ink-dim);margin-top:8px}
+
+.dot{width:6px; height:6px; border-radius:50%; background:var(--ink-dim); display:inline-block;}
+
+.segrow{display:flex; background:var(--surface-2); border-radius:11px; padding:4px; gap:4px;}
+.segrow button{flex:1; background:none; border:none; padding:9px 4px; border-radius:8px; font-weight:600; font-size:.88em; cursor:pointer; color:var(--ink-dim);}
+.segrow button.active{background:var(--surface); color:var(--ink); box-shadow:var(--shadow);}
+
+.moretile{display:flex; align-items:center; gap:12px; padding:14px 4px; border-bottom:1px solid var(--line); cursor:pointer;}
+.moretile:last-child{border-bottom:none;}
+.moretile .ic{width:38px; height:38px; border-radius:10px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; flex:none;}
+
+canvas{width:100%; display:block;}
+
+.subline{display:flex; align-items:center; gap:8px; padding:6px 0;}
+
+:root{--accent:#635BFF;--accent-soft:#E9E7FF;--bg:#F6F7FB;--surface:#FFFFFF;--surface-2:#F0F1F6;--ink:#171827;--ink-dim:#686A7A;--line:#E1E2EA;--gold:#F2B84B;--radius:18px;--shadow:0 10px 30px rgba(33,35,70,.08);}
+:root[data-theme="dark"]{--bg:#0B0C12;--surface:#141620;--surface-2:#1C1F2B;--ink:#F3F4FA;--ink-dim:#A7A9B8;--line:#292D3A;--accent:#8B83FF;--accent-soft:#28264B;--gold:#F4C766;}
+.hero{background:linear-gradient(135deg,var(--accent),#9A5CFF);color:white;border-radius:24px;padding:20px;box-shadow:0 18px 42px rgba(99,91,255,.24);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.11);left:-50px;bottom:-80px}.metric{font-size:1.55em;font-weight:800;line-height:1.1}.gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.gametile{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:16px;min-height:145px;box-shadow:var(--shadow);cursor:pointer;position:relative;overflow:hidden}.gametile .emoji{font-size:2.1em}.gametile strong{display:block;margin-top:8px}.gametile small{color:var(--ink-dim)}.coin{display:inline-flex;align-items:center;gap:5px;background:rgba(242,184,75,.16);color:#B27A13;border-radius:99px;padding:6px 10px;font-weight:800}.gameboard{min-height:260px;border-radius:22px;background:var(--surface-2);position:relative;overflow:hidden;padding:14px}.target{position:absolute;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:white;font-weight:800;box-shadow:0 8px 20px rgba(99,91,255,.35)}.memorygrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.memorycard{aspect-ratio:1;border:0;border-radius:14px;background:var(--accent);color:transparent;font-size:1.4em;font-weight:800}.memorycard.open,.memorycard.matched{background:var(--accent-soft);color:var(--accent)}.avatar{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:1.5em}.theme-preview{height:100px;border-radius:18px;background:var(--surface-2);background-size:cover;background-position:center;border:1px solid var(--line)}.timepair{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}.timepair .unit{font-size:.78em;color:var(--ink-dim)}.reward-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+
+/* MindOff v4 polish */
+#screen-shop .shop-tabs{display:flex;gap:6px;background:var(--surface-2);padding:4px;border-radius:14px;margin-bottom:12px}
+#screen-shop .shop-tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font-weight:800;color:var(--ink-dim)}
+#screen-shop .shop-tabs button.active{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shopitem{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:13px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.shopitem .shopemoji{font-size:2.2em}.shopitem.locked{opacity:.72}
+.pet-scene{min-height:170px;border-radius:24px;background:linear-gradient(135deg,var(--accent-soft),var(--surface));position:relative;overflow:hidden;padding:16px;border:1px solid var(--line)}
+.pet{position:absolute;bottom:16px;font-size:58px;animation:petwalk 7s linear infinite alternate;filter:drop-shadow(0 7px 8px rgba(0,0,0,.12))}
+@keyframes petwalk{from{left:8%}to{left:76%}}
+.pet-bubble{position:absolute;top:16px;right:14px;max-width:75%;background:var(--surface);border:1px solid var(--line);padding:9px 12px;border-radius:16px 16px 4px 16px;box-shadow:var(--shadow);font-size:.88em}
+.pet-bubble:after{content:"";position:absolute;right:12px;bottom:-7px;width:12px;height:12px;background:var(--surface);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.liveclock{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.ai-chat{display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow:auto;padding:4px}
+.ai-msg{padding:10px 12px;border-radius:16px;max-width:88%;white-space:pre-wrap}.ai-msg.user{align-self:flex-start;background:var(--accent);color:var(--accent-ink);border-bottom-left-radius:5px}.ai-msg.assistant{align-self:flex-end;background:var(--surface);border:1px solid var(--line);border-bottom-right-radius:5px}
+.guide-section{padding:14px 0;border-bottom:1px solid var(--line)}
+.guide-section:last-child{border-bottom:0}
+.system-note{font-size:.82em;color:var(--ink-dim);padding:8px 10px;background:var(--surface-2);border-radius:10px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home"></div>
+  <!-- TASKS -->
+  <div class="screen" id="screen-tasks"></div>
+  <!-- MIND -->
+  <div class="screen" id="screen-mind"></div>
+  <!-- HABITS -->
+  <div class="screen" id="screen-habits"></div>
+  <!-- SLEEP -->
+  <div class="screen" id="screen-sleep"></div>
+  <!-- MORE hub -->
+  <div class="screen" id="screen-more"></div>
+  <!-- sub screens reached from more -->
+  <div class="screen" id="screen-notes"></div>
+  <div class="screen" id="screen-plan"></div>
+  <div class="screen" id="screen-progress"></div>
+  <div class="screen" id="screen-settings"></div><div class="screen" id="screen-shop"></div><div class="screen" id="screen-guide"></div>
+  <div class="screen" id="screen-timeline"></div><div class="screen" id="screen-review"></div><div class="screen" id="screen-help"></div><div class="screen" id="screen-games"></div>
+
+  <button id="fab">＋</button>
+
+  <div id="bottomnav">
+    <button class="navbtn" data-nav="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><span>خانه</span></button>
+    <button class="navbtn" data-nav="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg><span>کارها</span></button>
+    <button class="navbtn" data-nav="mind"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.5 3a4 4 0 00-4 4c0 1-1 1.5-1 3a4 4 0 004 4v2a4 4 0 004 4h1a4 4 0 004-4v-9a4 4 0 00-4-4h-4z"/></svg><span>ذهن</span></button>
+    <button class="navbtn" data-nav="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1010 10"/><path d="M12 2v6l4-3"/></svg><span>وابستگی‌ها</span></button>
+    <button class="navbtn" data-nav="sleep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg><span>خواب</span></button>
+    <button class="navbtn" data-nav="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>بیشتر</span></button>
+  </div>
+</div>
+
+<div class="lockscreen" id="lockscreen"></div><div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== STATE ===================== */
+const LS_KEY = 'qbq_state_v1';
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function todayISO(){return new Date().toISOString().slice(0,10);}
+function nowHM(){const d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');}
+
+function defaultState(){
+  return {
+    onboarded:false,
+    profile:{goals:[], wakeUsual:'07:30', sleepUsual:'00:30', wakeTarget:'07:00', sleepTarget:'23:30'},
+    settings:{theme:'system', fontSize:'md', focus:25, brk:5, delayDefault:10, sound:true, vibration:true, language:'fa',
+      thinkStart:'19:00', thinkEnd:'19:15', planStart:null, lockEnabled:false, pin:'', themeImage:'', wakeTarget:'07:00', sleepTarget:'23:30', firstDay:'sat', hour12:false,
+      notifications:{enabled:true,think:true,sleep:true,wake:true,thinkTime:'19:00',sleepTime:'23:00',wakeTime:'07:00',days:[0,1,2,3,4,5,6]}},
+    tasks:[], thoughts:[], thinkQueue:[], habits:[], urgeLogs:[], sleepLogs:[], notes:[], focusSessions:[], dailyReviews:[], weeklyReviews:[], homeQuickTasks:3,
+    rewards:{coins:0,xp:0,unlocks:[],gamesPlayed:0}
+  };
+}
+let state = load();
+function load(){
+  try{ const raw = localStorage.getItem(LS_KEY); if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(defaultState(), parsed, {
+      profile:Object.assign(defaultState().profile, parsed.profile||{}),
+      settings:Object.assign(defaultState().settings, parsed.settings||{}, {notifications:Object.assign(defaultState().settings.notifications, (parsed.settings||{}).notifications||{}, {days:((parsed.settings||{}).notifications||{}).days||[0,1,2,3,4,5,6]})}), rewards:Object.assign(defaultState().rewards, parsed.rewards||{})
+    });
+  }catch(e){ return defaultState(); }
+}
+function save(){ try{ const json=JSON.stringify(state); localStorage.setItem(LS_KEY,json); if(window.Android&&Android.saveState) Android.saveState(json); }catch(e){ toast('ذخیره‌سازی ناموفق بود'); } }
+function loadNativeState(){ try{ if(window.Android&&Android.loadState){const raw=Android.loadState(); if(raw){return JSON.parse(raw);}} }catch(e){} return null; }
+{ const native=loadNativeState(); if(native){ state=Object.assign(defaultState(),native,{profile:Object.assign(defaultState().profile,native.profile||{}),settings:Object.assign(defaultState().settings,native.settings||{}, {notifications:Object.assign(defaultState().settings.notifications,(native.settings||{}).notifications||{}, {days:((native.settings||{}).notifications||{}).days||[0,1,2,3,4,5,6]})}),rewards:Object.assign(defaultState().rewards,native.rewards||{})}); } }
+function award(xp,coins,msg){ state.rewards=state.rewards||{coins:0,xp:0,unlocks:[],gamesPlayed:0}; state.rewards.xp+=xp; state.rewards.coins+=coins; const thresholds=[[50,'theme-neon'],[120,'game-memory'],[250,'badge-focus'],[500,'badge-flow']]; thresholds.forEach(([n,k])=>{if(state.rewards.xp>=n&&!state.rewards.unlocks.includes(k)){state.rewards.unlocks.push(k);toast('باز شد! ✨');}}); save(); if(msg) toast(msg); }
+function validateHM(h,m,label){h=Number(h);m=Number(m); if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||h>23||m<0||m>59){toast(label+': ساعت باید ۰ تا ۲۳ و دقیقه ۰ تا ۵۹ باشد');return null;} return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+function timeFields(id,value){const [h,m]=(value||'00:00').split(':'); return `<div class="timepair"><label class="field"><span>ساعت</span><input inputmode="numeric" type="number" min="0" max="23" id="${id}-h" value="${Number(h)}"></label><label class="field"><span>دقیقه</span><input inputmode="numeric" type="number" min="0" max="59" id="${id}-m" value="${Number(m)}"></label></div>`;}
+function readTimeFields(id,label){return validateHM(document.getElementById(id+'-h').value,document.getElementById(id+'-m').value,label);}
+
+/* ===================== THEME ===================== */
+function applyTheme(){
+  const t = state.settings.theme;
+  if(state.settings.rewardTheme==='neon'){document.documentElement.style.setProperty('--accent','#FF4FD8');document.documentElement.style.setProperty('--accent-soft','#FFE3F6');} else {document.documentElement.style.setProperty('--accent','#635BFF');document.documentElement.style.setProperty('--accent-soft','#E9E7FF');}
+  if(t==='light') document.documentElement.setAttribute('data-theme','light');
+  else if(t==='dark') document.documentElement.setAttribute('data-theme','dark');
+  else document.documentElement.removeAttribute('data-theme');
+  const scale = {sm:0.92, md:1, lg:1.14}[state.settings.fontSize]||1;
+  document.documentElement.style.setProperty('--font-scale', scale); document.body.style.backgroundImage=state.settings.themeImage?`url(${state.settings.themeImage})`:''; document.body.style.backgroundSize=state.settings.themeImage?'cover':''; document.body.style.backgroundAttachment='fixed';
+}
+
+/* ===================== HELPERS UI ===================== */
+function toast(msg){
+  const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>el.classList.remove('show'), 1900);
+}
+function showLockScreen(){
+  const el=document.getElementById('lockscreen'); if(!el)return;
+  el.innerHTML=`<div class="lockbox"><div class="locklogo" style="display:flex;align-items:center;justify-content:center;background:var(--accent);color:white;font-size:2em">🧠</div><div style="font-size:1.4em;font-weight:800">MindOff قفل است 🔐</div><p>اطلاعات خصوصی شما محافظت شده‌اند.</p><input class="pininput" id="lock-pin" inputmode="numeric" maxlength=8 type="password" placeholder="PIN"><button class="btn btn-primary btn-block" style="margin-top:12px" onclick="unlockWithPin()">باز کردن</button><button class="btn btn-soft btn-block" style="margin-top:8px" onclick="unlockBiometric()">🔒 باز کردن با اثرانگشت/چهره</button><div class="secure-note">بدون تأیید، محتوای خصوصی نمایش داده نمی‌شود.</div></div>`;
+  el.classList.add('show'); setTimeout(()=>{const x=document.getElementById('lock-pin');if(x)x.focus();},120);
+}
+function hideLockScreen(){const el=document.getElementById('lockscreen');if(el)el.classList.remove('show');}
+function unlockWithPin(){const p=document.getElementById('lock-pin').value;if(!p){toast('PIN را وارد کن');return;} if(window.Android&&Android.verifyPin&&Android.verifyPin(p)){hideLockScreen();toast('باز شد 🔓');}else toast('PIN اشتباهه');}
+function unlockBiometric(){if(window.Android&&Android.biometricUnlock)Android.biometricUnlock();else toast('احراز هویت زیستی در دسترس نیست');}
+window.nativeUnlock=function(){hideLockScreen();toast('با موفقیت باز شد 🔓');}; window.nativeBiometricFailed=function(){toast('احراز هویت انجام نشد؛ PIN را امتحان کن');};
+window.nativeLockCheck=function(){try{if(window.Android&&Android.isLockEnabled&&Android.isLockEnabled()){showLockScreen();setTimeout(unlockBiometric,250);}}catch(e){}};
+window.nativeExportDone=function(ok){toast(ok?'فایل پشتیبان ذخیره شد ✓':'ذخیره فایل ناموفق بود');};
+window.nativeImport=function(raw){try{const data=JSON.parse(raw);if(!data||typeof data!=='object')throw new Error('bad');state=Object.assign(defaultState(),data,{profile:Object.assign(defaultState().profile,data.profile||{}),settings:Object.assign(defaultState().settings,data.settings||{}, {notifications:Object.assign(defaultState().settings.notifications,(data.settings||{}).notifications||{}, {days:((data.settings||{}).notifications||{}).days||[0,1,2,3,4,5,6]})}),rewards:Object.assign(defaultState().rewards,data.rewards||{})});save();applyTheme();applyLanguage();closeSheet();goto('home');toast('پشتیبان با موفقیت بازیابی شد ✓');}catch(e){toast('فایل پشتیبان معتبر نیست');}};
+window.nativeImportError=function(){toast('خواندن فایل پشتیبان ناموفق بود');};
+function openSheet(html, mountFn){
+  document.getElementById('sheet').innerHTML = '<button class="sheet-close" onclick="closeSheet()">✕</button><div class="sheet-handle"></div>' + html;
+  document.getElementById('overlay').classList.add('show');
+  if(mountFn) mountFn();
+}
+function closeSheet(){ document.getElementById('overlay').classList.remove('show'); }
+document.getElementById('overlay').addEventListener('click', e=>{ if(e.target.id==='overlay') closeSheet(); });
+
+function vibrate(pattern){ if(state.settings.vibration && navigator.vibrate) navigator.vibrate(pattern); }
+function beep(){
+  if(!state.settings.sound) return;
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = 660; g.gain.value = 0.06;
+    o.start(); setTimeout(()=>{o.stop(); ctx.close();}, 260);
+  }catch(e){}
+}
+function g(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+function esc(s){ return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso+'T00:00:00');
+  const days=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+  return days[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);
+}
+
+/* ===================== NAV ===================== */
+const NAVS = ['home','tasks','mind','habits','sleep','more'];
+let currentScreen = 'home'; let navHistory=['home'];
+function goto(name){ if(currentScreen!==name) navHistory.push(name); currentScreen = name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.nav===name));
+  window.scrollTo(0,0);
+  render(name);
+}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click', ()=>goto(b.dataset.nav)));
+
+function render(name){
+  if(name==='home') renderHome();
+  else if(name==='tasks') renderTasks();
+  else if(name==='mind') renderMind();
+  else if(name==='habits') renderHabits();
+  else if(name==='sleep') renderSleep();
+  else if(name==='more') renderMore();
+  else if(name==='notes') renderNotes();
+  else if(name==='plan') renderPlan();
+  else if(name==='progress') renderProgress();
+  else if(name==='settings') renderSettings();
+  else if(name==='timeline') renderTimeline();
+  else if(name==='review') renderReview();
+  else if(name==='help') renderHelp(); else if(name==='games') renderGames();
+}
+function openSub(name){ navHistory.push(name); currentScreen=name; document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  window.scrollTo(0,0);
+  render(name);
+}
+function backToMore(){ if(navHistory.length>1) navHistory.pop(); openSub('more'); }
+window.goBackInApp=function(){ if(document.getElementById('overlay').classList.contains('show')){closeSheet();return true;} if(navHistory.length>1){navHistory.pop();const n=navHistory[navHistory.length-1];currentScreen=n;document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));const el=document.getElementById('screen-'+n);if(el)el.classList.add('active');render(n);return true;} return false; }; window.confirmExit=function(){if(confirm('می‌خواهی از MindOff خارج شوی؟')){if(window.Android&&Android.finishActivity)Android.finishActivity();return true;}return false;};
+
+/* ===================== FAB ===================== */
+document.getElementById('fab').addEventListener('click', ()=>{
+  openSheet(`
+    <h2>افزودن سریع</h2>
+    <div class="quickgrid">
+      <button onclick="closeSheet();openTaskForm()">📝<span>کار</span></button>
+      <button onclick="closeSheet();openQuickThought()">💭<span>فکر</span></button>
+      <button onclick="closeSheet();openNoteForm()">🗒️<span>یادداشت</span></button>
+      <button onclick="closeSheet();openUrgeLog()">🌀<span>میل/تکانه</span></button>
+      <button onclick="closeSheet();openSleepLogForm()">🌙<span>ثبت خواب</span></button>
+      <button onclick="closeSheet();openFocusPicker()">⏱️<span>فوکوس</span></button>
+    </div>
+  `);
+});
+
+/* ===================== ONBOARDING ===================== */
+function maybeOnboard(){
+  if(state.onboarded) return;
+  const goals = [
+    ['adhd','مدیریت ADHD'],['overthink','کاهش overthinking'],['sleep','بهبود خواب'],
+    ['habit','کنترل عادت‌ها'],['plan','برنامه‌ریزی روزانه'],['all','همه موارد']
+  ];
+  openSheet(`
+    <div class="hero" style="margin:-2px -2px 14px"><div class="row between"><div><div style="font-weight:800;font-size:1.35em">MindOff</div><div style="opacity:.86">آرام‌تر فکر کن، ساده‌تر شروع کن.</div></div><div class="avatar">🧠</div></div></div><h2>اول چند چیز رو تنظیم کنیم</h2>
+    <label class="field"><span>زبان / Language</span><select id="ob-lang"><option value="fa">فارسی</option><option value="en">English</option></select></label><p>هر چند مورد می‌خوای رو انتخاب کن.</p>
+    <div id="ob-goals" class="row wrap">${goals.map(g=>`<span class="chip" data-g="${g[0]}">${g[1]}</span>`).join('')}</div>
+    <hr class="divider">
+    <label class="field"><span>ساعت معمول بیداری</span>${timeFields("ob-wu",state.profile.wakeUsual)}</label>
+    <label class="field"><span>ساعت معمول خواب</span>${timeFields("ob-su",state.profile.sleepUsual)}</label>
+    <label class="field"><span>ساعت هدف بیداری</span>${timeFields("ob-wt",state.profile.wakeTarget)}</label>
+    <label class="field"><span>ساعت هدف خواب</span>${timeFields("ob-st",state.profile.sleepTarget)}</label>
+    <label class="field"><span>بازه مناسب برای فکر کردن</span>
+      ${timeFields("ob-ts","19:00")}<div style="text-align:center;margin:-8px 0 4px">تا</div>${timeFields("ob-te","19:15")}
+    </label>
+    <label class="field"><span>مدت هر بازه تمرکز (دقیقه)</span><input type="number" id="ob-focus" value="25"></label>
+    <button class="btn btn-primary btn-block" onclick="finishOnboard()">شروع کن</button>
+  `, ()=>{
+    document.querySelectorAll('#ob-goals .chip').forEach(c=>c.addEventListener('click', ()=>c.classList.toggle('active')));
+  });
+}
+function finishOnboard(){
+  const goals = [...document.querySelectorAll('#ob-goals .chip.active')].map(c=>c.dataset.g);
+  state.profile.goals = goals;
+  const wu=readTimeFields('ob-wu','زمان معمول بیداری'), su=readTimeFields('ob-su','زمان معمول خواب'), wt=readTimeFields('ob-wt','زمان هدف بیداری'), st=readTimeFields('ob-st','زمان هدف خواب'), ts=readTimeFields('ob-ts','شروع زمان فکر کردن'), te=readTimeFields('ob-te','پایان زمان فکر کردن'); if(!wu||!su||!wt||!st||!ts||!te)return; state.settings.language=document.getElementById('ob-lang').value; state.profile.wakeUsual=wu; state.profile.sleepUsual=su; state.profile.wakeTarget=wt; state.profile.sleepTarget=st; state.settings.thinkStart=ts; state.settings.thinkEnd=te;
+  state.settings.focus = parseInt(document.getElementById('ob-focus').value)||25;
+  state.settings.planStart = todayISO();
+  state.onboarded = true;
+  save(); closeSheet(); goto('home');
+  toast('همه‌چی آماده‌ست 🌱');
+}
+
+/* ===================== HOME ===================== */
+function minutesUntil(hm){
+  const [h,m] = hm.split(':').map(Number);
+  const now = new Date();
+  let target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+  if(target < now) target.setDate(target.getDate()+1);
+  return Math.round((target-now)/60000);
+}
+function fmtMinsToHM(mins){
+  const h = Math.floor(mins/60), m = mins%60;
+  return (h>0? h+' ساعت و ':'') + m + ' دقیقه';
+}
+function greeting(){
+  const h = new Date().getHours();
+  if(h<5) return 'شب بخیر 🌙';
+  if(h<12) return 'صبح بخیر ☀️';
+  if(h<17) return 'ظهر بخیر';
+  if(h<21) return 'عصر بخیر';
+  return 'شب بخیر';
+}
+function renderHome(){
+  maybeOnboard();
+  const el = document.getElementById('screen-home');
+  const untilSleep = minutesUntil(state.profile.sleepTarget);
+  const todays = state.tasks.filter(t=>!t.done && (!t.date || t.date<=todayISO())).sort((a,b)=>({high:0,med:1,low:2}[a.priority]-({high:0,med:1,low:2}[b.priority])));
+  const top3 = todays.slice(0, state.homeQuickTasks||3);
+  const doneToday = state.tasks.filter(t=>t.done && t.completedAt===todayISO()).length;
+  const now = new Date();
+  const timeStr = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+
+  el.innerHTML = `
+    <div class="row between" style="margin-bottom:10px;">
+      <div><h1>${greeting()}</h1><p class="muted" style="margin:0">${fmtDate(todayISO())} · ${timeStr}</p></div>
+      <button class="icon-btn" onclick="openSub('settings')">⚙️</button>
+    </div>
+
+    <div class="card" style="background:var(--accent-soft); border-color:transparent;">
+      <div class="row between">
+        <div><div class="muted" style="color:var(--accent)">تا زمان هدف خواب</div><h2 style="color:var(--accent); margin-top:2px;">${fmtMinsToHM(untilSleep)}</h2></div>
+        <div style="font-size:2em;">🌙</div>
+      </div>
+    </div>
+
+    <div class="row wrap" style="margin-bottom:4px;">
+      <button class="btn btn-warn" style="flex:1; min-width:150px" onclick="openCantStart()">😵 نمی‌دونم از کجا شروع کنم</button>
+    </div>
+    <div class="grid2" style="margin-bottom:12px;">
+      <button class="btn btn-soft" onclick="openQuickThought()">💭 ثبت فکر</button>
+      <button class="btn btn-soft" onclick="openUrgeLog()">🌀 ثبت میل</button>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>کارهای مهم امروز</h2><span class="muted">${doneToday} انجام‌شده</span></div>
+      ${top3.length? top3.map(t=>taskRowMini(t)).join('') : `<div class="empty"><div class="big">✅</div>کاری برای امروز ثبت نشده</div>`}
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="goto('tasks')">مشاهده همه کارها</button>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>تمرکز</h2></div>
+      <p style="margin-bottom:10px">${sumFocusToday()} دقیقه فوکوس امروز</p>
+      <button class="btn btn-primary btn-block" onclick="openFocusPicker()">شروع بازه فوکوس</button>
+    </div>
+
+    <div class="card">
+      <div class="row between"><h2>برنامه ۳۰ روزه</h2><span class="tag">روز ${planDayNumber()}</span></div>
+      <div class="pbar" style="margin:8px 0;"><div style="width:${Math.min(100, planDayNumber()/30*100)}%"></div></div>
+      <button class="btn btn-ghost btn-block" onclick="openSub('plan')">مشاهده برنامه</button>
+    </div>
+
+    <button class="btn btn-ghost btn-block" onclick="openNoteForm()">🗒️ یادداشت سریع</button>
+  `;
+}
+function taskRowMini(t){
+  return `<div class="row between" style="padding:8px 0; border-bottom:1px solid var(--line);">
+    <div class="row" style="gap:8px;">
+      <div class="check ${t.done?'done':''}" onclick="toggleTaskDone('${t.id}')">${t.done?'✓':''}</div>
+      <div>
+        <div>${esc(t.title)}</div>
+        <div class="muted" style="font-size:.82em">${t.category? esc(t.category)+' · ':''}<span class="pri-${t.priority}">${({high:'فوری',med:'متوسط',low:'کم'})[t.priority]||''}</span></div>
+      </div>
+    </div>
+    <button class="btn btn-sm btn-soft" onclick="startTenMinuteRule('${t.id}')">۱۰ دقیقه</button>
+  </div>`;
+}
+function sumFocusToday(){
+  return state.focusSessions.filter(f=>f.date===todayISO()).reduce((a,b)=>a+b.minutes,0);
+}
+function planDayNumber(){
+  if(!state.settings.planStart) return 1;
+  const diff = Math.floor((new Date(todayISO()) - new Date(state.settings.planStart))/86400000)+1;
+  return Math.max(1, Math.min(30, diff));
+}
+
+/* ===== can't start flow ===== */
+function openCantStart(){
+  openSheet(`
+    <h2>الان دقیقاً چی باید انجام بدی؟</h2>
+    <p>لازم نیست کل کار رو انجام بدی. فقط اولین قدم.</p>
+    <label class="field"><textarea id="cs-text" placeholder="مثلاً: مرتب کردن میز کتاب"></textarea></label>
+    <button class="btn btn-primary btn-block" onclick="cantStartGo()">بریم اولین قدم</button>
+  `, ()=>document.getElementById('cs-text').focus());
+}
+function cantStartGo(){
+  const text = document.getElementById('cs-text').value.trim();
+  if(!text){ toast('یه چیزی بنویس'); return; }
+  const id = uid();
+  state.tasks.push({id, title:text, desc:'', priority:'med', date:todayISO(), deadline:'', repeat:'', category:'', tag:'', estimate:'', done:false, createdAt:Date.now(), subtasks:[]});
+  save(); closeSheet();
+  openSheet(`
+    <h2>عالیه، اولین قدم مشخص شد 🌱</h2>
+    <p>«${esc(text)}» به لیست کارها اضافه شد. حالا فقط یه تایمر کوتاه بزن و شروع کن.</p>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-soft" style="flex:1" onclick="closeSheet(); runFocusTimer(2,0,id,'cant-start')">۲ دقیقه</button>
+      <button class="btn btn-primary" style="flex:1" onclick="closeSheet(); runFocusTimer(10,0,id,'cant-start')">۱۰ دقیقه</button>
+    </div>
+  `);
+}
+
+/* ===================== TASKS ===================== */
+let taskFilter = 'open';
+function renderTasks(){
+  const el = document.getElementById('screen-tasks');
+  const list = state.tasks.filter(t=> taskFilter==='open'? !t.done : t.done)
+    .sort((a,b)=> (a.date||'9999').localeCompare(b.date||'9999'));
+  el.innerHTML = `
+    <h1>کارها</h1>
+    <div class="segrow" style="margin-bottom:12px;">
+      <button class="${taskFilter==='open'?'active':''}" onclick="taskFilter='open';renderTasks()">در انتظار</button>
+      <button class="${taskFilter==='done'?'active':''}" onclick="taskFilter='done';renderTasks()">انجام‌شده</button>
+    </div>
+    <button class="btn btn-primary btn-block" style="margin-bottom:14px" onclick="openTaskForm()">+ کار جدید</button>
+    <div class="card">
+      ${list.length? list.map(t=>taskFull(t)).join('') : `<div class="empty"><div class="big">🗂️</div>چیزی اینجا نیست</div>`}
+    </div>
+  `;
+}
+function taskFull(t){
+  const subs = t.subtasks||[];
+  const subDone = subs.filter(s=>s.done).length;
+  return `<div class="taskitem" id="task-${t.id}">
+    <div class="row between">
+      <div class="row" style="gap:10px; align-items:flex-start;">
+        <div class="check ${t.done?'done':''}" onclick="toggleTaskDone('${t.id}')">${t.done?'✓':''}</div>
+        <div>
+          <div style="font-weight:600">${esc(t.title)}</div>
+          ${t.desc? `<div class="muted" style="font-size:.85em">${esc(t.desc)}</div>`:''}
+          <div class="row wrap" style="margin-top:4px; gap:4px;">
+            ${t.category? `<span class="tag">${esc(t.category)}</span>`:''}
+            <span class="tag pri-${t.priority}" style="background:var(--surface-2)">${({high:'فوری',med:'متوسط',low:'کم'})[t.priority]}</span>
+            ${t.date? `<span class="muted" style="font-size:.8em">${fmtDate(t.date)}</span>`:''}
+            ${t.deadline? `<span class="muted" style="font-size:.8em">⏳ ${t.deadline}</span>`:''}
+          </div>
+        </div>
+      </div>
+    </div>
+    ${subs.length? `<div style="margin:8px 0 0 32px">
+        <div class="muted" style="font-size:.8em; margin-bottom:4px;">${subDone}/${subs.length} مرحله</div>
+        ${subs.map(s=>`<div class="subline"><div class="check ${s.done?'done':''}" style="width:18px;height:18px" onclick="toggleSubDone('${t.id}','${s.id}')">${s.done?'✓':''}</div><span style="${s.done?'text-decoration:line-through;opacity:.6':''}">${esc(s.text)}</span></div>`).join('')}
+      </div>`:''}
+    ${!t.done? `<div class="taskactions">
+      <button class="btn btn-sm btn-soft" onclick="startTenMinuteRule('${t.id}')">فقط ۱۰ دقیقه شروع کن</button>
+      <button class="btn btn-sm btn-ghost" onclick="openBreakdown('${t.id}')">تقسیم به مراحل</button>
+      <button class="btn btn-sm btn-ghost" onclick="snoozeTask('${t.id}')">بعداً</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteTask('${t.id}')">حذف</button>
+    </div>` : `<div class="taskactions"><button class="btn btn-sm btn-ghost" onclick="deleteTask('${t.id}')">حذف</button></div>`}
+  </div>`;
+}
+function openTaskForm(prefill){
+  prefill = prefill || {};
+  openSheet(`
+    <h2>کار جدید</h2>
+    <label class="field"><span>عنوان</span><input type="text" id="tf-title" value="${esc(prefill.title||'')}"></label>
+    <label class="field"><span>توضیح (اختیاری)</span><textarea id="tf-desc"></textarea></label>
+    <div class="grid2">
+      <label class="field"><span>اولویت</span><select id="tf-pri"><option value="low">کم</option><option value="med" selected>متوسط</option><option value="high">فوری</option></select></label>
+      <label class="field"><span>دسته‌بندی</span><input type="text" id="tf-cat" placeholder="مدرسه، خانه..."></label>
+    </div>
+    <div class="grid2">
+      <label class="field"><span>تاریخ</span><input type="date" id="tf-date" value="${todayISO()}"></label>
+      <label class="field"><span>مهلت (اختیاری)</span><input type="text" id="tf-deadline" placeholder="مثلاً 18:00"></label>
+    </div>
+    <label class="field"><span>تخمین مدت انجام</span><input type="text" id="tf-est" placeholder="مثلاً ۲۰ دقیقه"></label>
+    <button class="btn btn-primary btn-block" onclick="saveTaskForm()">ذخیره کار</button>
+  `, ()=>document.getElementById('tf-title').focus());
+}
+function saveTaskForm(){
+  const title = document.getElementById('tf-title').value.trim();
+  if(!title){ toast('عنوان رو بنویس'); return; }
+  state.tasks.push({
+    id:uid(), title, desc:document.getElementById('tf-desc').value.trim(),
+    priority:document.getElementById('tf-pri').value, category:document.getElementById('tf-cat').value.trim(),
+    date:document.getElementById('tf-date').value, deadline:document.getElementById('tf-deadline').value.trim(),
+    estimate:document.getElementById('tf-est').value.trim(), repeat:'', tag:'', done:false, createdAt:Date.now(), subtasks:[]
+  });
+  save(); closeSheet(); toast('اضافه شد'); render(currentScreen);
+}
+function toggleTaskDone(id){
+  const t = state.tasks.find(x=>x.id===id); if(!t) return;
+  t.done = !t.done; t.completedAt = t.done? todayISO(): null;
+  if(t.done) award(12,8,'کار انجام شد +۸ سکه 🎉'); save(); render(currentScreen); if(t.done) vibrate(20);
+}
+function toggleSubDone(tid, sid){
+  const t = state.tasks.find(x=>x.id===tid); if(!t) return;
+  const s = t.subtasks.find(x=>x.id===sid); if(!s) return;
+  s.done = !s.done; save(); render(currentScreen);
+}
+function deleteTask(id){
+  if(!confirm('این کار حذف بشه؟')) return;
+  state.tasks = state.tasks.filter(t=>t.id!==id); save(); render(currentScreen);
+}
+function snoozeTask(id){
+  const t = state.tasks.find(x=>x.id===id); if(!t) return;
+  const d = new Date(t.date||todayISO()); d.setDate(d.getDate()+1);
+  t.date = d.toISOString().slice(0,10); save(); toast('به فردا منتقل شد'); render(currentScreen);
+}
+function openBreakdown(id){
+  const t = state.tasks.find(x=>x.id===id); if(!t) return;
+  openSheet(`
+    <h2>تقسیم «${esc(t.title)}» به مراحل کوچک</h2>
+    <p>هر مرحله رو در یک خط بنویس.</p>
+    <textarea id="bk-text" placeholder="لباس‌ها را جمع کن
+میز را مرتب کن
+وسایل روی زمین را بردار" style="min-height:120px"></textarea>
+    <button class="btn btn-primary btn-block" style="margin-top:10px" onclick="saveBreakdown('${id}')">ذخیره مراحل</button>
+  `);
+}
+function saveBreakdown(id){
+  const t = state.tasks.find(x=>x.id===id); if(!t) return;
+  const lines = document.getElementById('bk-text').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  t.subtasks = lines.map(l=>({id:uid(), text:l, done:false}));
+  save(); closeSheet(); render(currentScreen);
+}
+
+/* ===== 10 minute rule / focus timer ===== */
+let timerState = null; // {mode:'work'|'break', secLeft, total, cycles, workMin, brkMin, taskId, kind}
+let timerInterval = null;
+
+function startTenMinuteRule(taskId){
+  runFocusTimer(10, 0, taskId, 'ten-rule');
+}
+function openFocusPicker(){
+  openSheet(`
+    <h2>بازه فوکوس</h2>
+    <div class="grid2" style="margin-bottom:10px;">
+      <button class="btn btn-soft" onclick="closeSheet();runFocusTimer(10,3,null,'focus')">۱۰ کار / ۳ استراحت</button>
+      <button class="btn btn-soft" onclick="closeSheet();runFocusTimer(25,5,null,'focus')">۲۵ کار / ۵ استراحت</button>
+    </div>
+    <label class="field"><span>سفارشی (دقیقه کار)</span><input type="number" id="fc-work" value="${state.settings.focus}"></label>
+    <label class="field"><span>سفارشی (دقیقه استراحت)</span><input type="number" id="fc-brk" value="${state.settings.brk}"></label>
+    <button class="btn btn-primary btn-block" onclick="customFocusStart()">شروع سفارشی</button>
+  `);
+}
+function customFocusStart(){
+  const w = parseInt(document.getElementById('fc-work').value)||25;
+  const b = parseInt(document.getElementById('fc-brk').value)||5;
+  closeSheet(); runFocusTimer(w,b,null,'focus');
+}
+function runFocusTimer(workMin, brkMin, taskId, kind){
+  clearInterval(timerInterval);
+  timerState = {mode:'work', secLeft:workMin*60, workMin, brkMin, taskId, kind, startedAt:Date.now(), workedSecTotal:0, paused:false};
+  showTimerSheet();
+  timerInterval = setInterval(tickTimer, 1000);
+}
+function showTimerSheet(){
+  const t = timerState;
+  const task = t.taskId? state.tasks.find(x=>x.id===t.taskId) : null;
+  openSheet(`
+    <h2 style="text-align:center">${t.mode==='work'? '⏱️ زمان تمرکز' : '☕ زمان استراحت'}</h2>
+    ${task? `<p style="text-align:center">${esc(task.title)}</p>`:''}
+    <div class="timerNum" id="timer-num">${fmtSec(t.secLeft)}</div>
+    <div class="row" style="justify-content:center; gap:10px; margin:16px 0;">
+      <button class="btn btn-ghost btn-sm" onclick="restartTimer()">ریست</button>
+      <button class="btn btn-primary" id="timer-pausebtn" onclick="togglePauseTimer()">${t.paused?'ادامه':'توقف'}</button>
+      <button class="btn btn-ghost btn-sm" onclick="skipTimer()">رد کردن</button>
+    </div>
+    <button class="btn btn-danger btn-block btn-sm" onclick="stopTimer()">پایان بازه</button>
+  `);
+}
+function fmtSec(s){ const m=Math.floor(s/60), r=s%60; return m.toString().padStart(2,'0')+':'+r.toString().padStart(2,'0'); }
+function tickTimer(){
+  if(!timerState || timerState.paused) return;
+  timerState.secLeft--;
+  if(timerState.mode==='work') timerState.workedSecTotal++;
+  const numEl = document.getElementById('timer-num');
+  if(numEl) numEl.textContent = fmtSec(timerState.secLeft);
+  if(timerState.secLeft<=0){
+    beep(); vibrate([80,50,80]);
+    if(timerState.mode==='work'){
+      logFocusMinutes(timerState.workMin, timerState.taskId);
+      if(timerState.kind==='ten-rule'){
+        clearInterval(timerInterval); timerState=null;
+        askContinueAfterTen();
+        return;
+      }
+      if(timerState.brkMin>0){
+        timerState.mode='break'; timerState.secLeft = timerState.brkMin*60;
+        showTimerSheet();
+      } else { clearInterval(timerInterval); timerState=null; closeSheet(); toast('بازه تمرکز تموم شد 👏'); }
+    } else {
+      clearInterval(timerInterval); timerState=null; closeSheet(); toast('استراحت تموم شد، آماده‌ای؟');
+    }
+  }
+}
+function togglePauseTimer(){ if(!timerState) return; timerState.paused=!timerState.paused; showTimerSheet(); }
+function restartTimer(){ if(!timerState) return; timerState.secLeft = (timerState.mode==='work'?timerState.workMin:timerState.brkMin)*60; showTimerSheet(); }
+function skipTimer(){ if(!timerState) return; timerState.secLeft=0; tickTimer(); }
+function stopTimer(){
+  if(timerState && timerState.mode==='work' && timerState.workedSecTotal>10){
+    logFocusMinutes(Math.round(timerState.workedSecTotal/60)||1, timerState.taskId);
+  }
+  clearInterval(timerInterval); timerState=null; closeSheet(); render(currentScreen);
+}
+function logFocusMinutes(min, taskId){
+  state.focusSessions.push({id:uid(), date:todayISO(), minutes:min, taskId:taskId||null}); award(Math.max(2,Math.round(min/2)),Math.max(1,Math.round(min/10)),'فوکوس ثبت شد ✨'); save();
+}
+function askContinueAfterTen(){
+  openSheet(`
+    <h2>۱۰ دقیقه گذشت 🎉</h2>
+    <p>خیلی خوب بود. حالا چیکار می‌کنی؟</p>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn btn-primary btn-block" onclick="closeSheet()">ادامه می‌دم</button>
+      <button class="btn btn-soft btn-block" onclick="closeSheet()">یه کم استراحت می‌کنم</button>
+      <button class="btn btn-ghost btn-block" onclick="closeSheet()">بعداً انجام می‌دم</button>
+    </div>
+  `);
+  render(currentScreen);
+}
+
+/* ===================== MIND ===================== */
+let mindTab = 'thoughts';
+function renderMind(){
+  const el = document.getElementById('screen-mind');
+  const pending = state.thoughts.filter(t=>t.forThinkTime && !t.resolved);
+  el.innerHTML = `
+    <h1>ذهن من</h1>
+    <button class="btn btn-primary btn-block" style="margin-bottom:10px" onclick="openQuickThought()">💭 الان چه فکری توی ذهنته؟</button>
+    <div class="segrow" style="margin-bottom:12px;">
+      <button class="${mindTab==='thoughts'?'active':''}" onclick="mindTab='thoughts';renderMind()">افکار</button>
+      <button class="${mindTab==='think'?'active':''}" onclick="mindTab='think';renderMind()">زمان فکر کردن</button>
+      <button class="${mindTab==='stats'?'active':''}" onclick="mindTab='stats';renderMind()">آمار</button>
+    </div>
+    <div id="mind-body"></div>
+  `;
+  const body = document.getElementById('mind-body');
+  if(mindTab==='thoughts'){
+    const list = [...state.thoughts].sort((a,b)=>b.date.localeCompare(a.date));
+    body.innerHTML = `
+      <button class="btn btn-soft btn-block" style="margin-bottom:12px" onclick="openThoughtRecord()">شروع بررسی فکر (CBT)</button>
+      <div class="card">${list.length? list.map(thoughtRow).join('') : `<div class="empty"><div class="big">🌤️</div>هنوز فکری ثبت نشده</div>`}</div>
+    `;
+  } else if(mindTab==='think'){
+    body.innerHTML = `
+      <div class="card">
+        <h3>بازه روزانه فکر کردن</h3>
+        <div class="row" style="gap:8px;">
+          <input type="time" id="tt-start" value="${state.settings.thinkStart}" style="flex:1">
+          <span>تا</span>
+          <input type="time" id="tt-end" value="${state.settings.thinkEnd}" style="flex:1">
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="saveThinkWindow()">ذخیره بازه</button>
+      </div>
+      <div class="banner">در طول روز اگه فکر مزاحمی اومد، با «ذخیره برای زمان فکر کردن» بذارش کنار و در بازه بالا بهش برس.</div>
+      <div class="card">
+        <div class="row between"><h3>در انتظار بررسی</h3><span class="tag">${pending.length}</span></div>
+        ${pending.length? pending.map(t=>`<div class="taskitem"><div>${esc(t.text||t.event||'')}</div>
+          <div class="taskactions">
+            <button class="btn btn-sm btn-soft" onclick="convertThoughtNow('${t.id}')">بررسی الان</button>
+            <button class="btn btn-sm btn-ghost" onclick="resolveThought('${t.id}')">حل‌شده</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteThought('${t.id}')">حذف</button>
+          </div></div>`).join('') : `<div class="empty">چیزی در صف نیست</div>`}
+      </div>
+    `;
+  } else {
+    const total = state.thoughts.length;
+    const converted = state.thoughts.filter(t=>t.convertedTaskId).length;
+    const unresolved = state.thoughts.filter(t=>!t.resolved && !t.convertedTaskId).length;
+    const withIntensity = state.thoughts.filter(t=>t.intensity!=null);
+    const avgIntensity = withIntensity.length? (withIntensity.reduce((a,b)=>a+Number(b.intensity),0)/withIntensity.length).toFixed(1) : '—';
+    body.innerHTML = `
+      <div class="grid2">
+        <div class="card"><div class="muted">تعداد افکار ثبت‌شده</div><h2>${total}</h2></div>
+        <div class="card"><div class="muted">شدت متوسط احساس</div><h2>${avgIntensity}</h2></div>
+        <div class="card"><div class="muted">تبدیل به اقدام</div><h2>${converted}</h2></div>
+        <div class="card"><div class="muted">بدون نتیجه رها شده</div><h2>${unresolved}</h2></div>
+      </div>
+      <div class="banner">این آمار فقط برای شناخت الگوهای ذهنی خودته و هیچ تشخیص پزشکی نیست.</div>
+    `;
+  }
+}
+function thoughtRow(t){
+  return `<div class="taskitem">
+    <div class="row between"><span class="tag ${t.kind==='record'?'':'warn'}">${t.kind==='record'?'بررسی‌شده':'فکر سریع'}</span><span class="muted" style="font-size:.8em">${fmtDate(t.date)}</span></div>
+    <div style="margin-top:6px">${esc(t.text || t.event || '')}</div>
+    ${t.nextStep? `<div class="muted" style="margin-top:4px; font-size:.85em">قدم بعدی: ${esc(t.nextStep)}</div>`:''}
+    <div class="taskactions">
+      ${!t.convertedTaskId? `<button class="btn btn-sm btn-soft" onclick="convertThoughtToTask('${t.id}')">تبدیل به کار</button>`:'<span class="tag">تبدیل شده به کار ✓</span>'}
+      <button class="btn btn-sm btn-danger" onclick="deleteThought('${t.id}')">حذف</button>
+    </div>
+  </div>`;
+}
+function openQuickThought(){
+  openSheet(`
+    <h2>الان چه فکری توی ذهنت گیر کرده؟</h2>
+    <textarea id="qt-text" placeholder="بنویس..." style="min-height:100px"></textarea>
+    <div class="row" style="gap:8px; margin-top:10px;">
+      <button class="btn btn-primary" style="flex:1" onclick="saveQuickThought(false)">ذخیره</button>
+      <button class="btn btn-soft" style="flex:1" onclick="saveQuickThought(true)">ذخیره برای زمان فکر کردن</button>
+    </div>
+  `, ()=>document.getElementById('qt-text').focus());
+}
+function saveQuickThought(forThink){
+  const text = document.getElementById('qt-text').value.trim();
+  if(!text){ toast('چیزی ننوشتی'); return; }
+  state.thoughts.push({id:uid(), kind:'quick', text, date:todayISO(), resolved:false, forThinkTime:forThink, convertedTaskId:null});
+  save(); closeSheet();
+  toast(forThink? 'ثبتش کردیم، بعداً بهش می‌رسیم' : 'ذخیره شد');
+  render(currentScreen);
+}
+function openThoughtRecord(){
+  openSheet(`
+    <h2>بررسی یک فکر</h2>
+    <label class="field"><span>اتفاق چه بود؟</span><textarea id="cbt-event"></textarea></label>
+    <label class="field"><span>چه فکری از ذهنم گذشت؟</span><textarea id="cbt-thought"></textarea></label>
+    <label class="field"><span>چه احساسی داشتم؟</span><input type="text" id="cbt-feeling"></label>
+    <label class="field"><span>شدت احساس (۰ تا ۱۰)</span>
+      <div class="slider-wrap"><input type="range" id="cbt-intensity" min="0" max="10" value="5" oninput="document.getElementById('cbt-intval').textContent=this.value">
+      <div class="muted" style="text-align:center">مقدار: <span id="cbt-intval">5</span></div></div>
+    </label>
+    <label class="field"><span>چه شواهدی دارم که این فکر درسته؟</span><textarea id="cbt-for"></textarea></label>
+    <label class="field"><span>چه شواهدی دارم که ممکنه کامل درست نباشه؟</span><textarea id="cbt-against"></textarea></label>
+    <label class="field"><span>آیا راه دیگه‌ای برای نگاه کردن به موضوع هست؟</span><textarea id="cbt-alt"></textarea></label>
+    <label class="field"><span>الان چه کاری از دستم برمی‌آد؟</span><textarea id="cbt-can"></textarea></label>
+    <label class="field"><span>قدم بعدی من چیه؟</span><input type="text" id="cbt-next"></label>
+    <button class="btn btn-primary btn-block" onclick="saveThoughtRecord()">ذخیره بررسی</button>
+  `);
+}
+function saveThoughtRecord(){
+  const g = id=>document.getElementById(id).value.trim();
+  const event = g('cbt-event');
+  if(!event && !g('cbt-thought')){ toast('حداقل یک مورد رو بنویس'); return; }
+  const rec = {
+    id:uid(), kind:'record', date:todayISO(), resolved:false, convertedTaskId:null,
+    event, thought:g('cbt-thought'), feeling:g('cbt-feeling'), intensity:document.getElementById('cbt-intensity').value,
+    evidenceFor:g('cbt-for'), evidenceAgainst:g('cbt-against'), altView:g('cbt-alt'),
+    canDoNow:g('cbt-can'), nextStep:g('cbt-next'), text:event||g('cbt-thought')
+  };
+  state.thoughts.push(rec); save(); closeSheet();
+  if(rec.nextStep){
+    if(confirm('یه قدم بعدی نوشتی. به لیست کارها اضافه بشه؟')){
+      convertThoughtToTask(rec.id);
+    }
+  }
+  toast('بررسی ذخیره شد'); render(currentScreen);
+}
+function convertThoughtToTask(id){
+  const t = state.thoughts.find(x=>x.id===id); if(!t) return;
+  const title = t.nextStep || t.text || t.event || 'پیگیری فکر';
+  const taskId = uid();
+  state.tasks.push({id:taskId, title, desc:'', priority:'med', date:todayISO(), deadline:'', repeat:'', category:'ذهن', tag:'', estimate:'', done:false, createdAt:Date.now(), subtasks:[]});
+  t.convertedTaskId = taskId; t.resolved = true;
+  save(); toast('به لیست کارها اضافه شد'); render(currentScreen);
+}
+function convertThoughtNow(id){ openThoughtRecordFromQueue(id); }
+function resolveThought(id){ const t=state.thoughts.find(x=>x.id===id); if(t){ t.resolved=true; t.forThinkTime=false; save(); render(currentScreen);} }
+function deleteThought(id){ state.thoughts = state.thoughts.filter(t=>t.id!==id); save(); render(currentScreen); }
+function saveThinkWindow(){
+  state.settings.thinkStart = document.getElementById('tt-start').value;
+  state.settings.thinkEnd = document.getElementById('tt-end').value;
+  save(); toast('بازه ذخیره شد');
+}
+function openThoughtRecordFromQueue(existingId){
+  openThoughtRecord();
+  const existing = state.thoughts.find(t=>t.id===existingId);
+  if(existing) document.getElementById('cbt-event').value = existing.text||'';
+}
+
+/* time-to-think reminder check */
+let thinkNotified = null;
+setInterval(()=>{
+  if(!state.settings.thinkStart) return;
+  const hm = nowHM();
+  const pendingCount = state.thoughts.filter(t=>t.forThinkTime && !t.resolved).length;
+  if(hm===state.settings.thinkStart && thinkNotified!==todayISO() && pendingCount>0){
+    thinkNotified = todayISO();
+    toast('وقتشه به فکرهایی که ذخیره کردی رسیدگی کنی 🧠');
+    try{ if(Notification && Notification.permission==='granted') new Notification('زمان فکر کردن', {body:'فکرهای ذخیره‌شده منتظرن.'}); }catch(e){}
+  }
+}, 30000);
+
+/* ===================== HABITS ===================== */
+let habitDelayTimer = null;
+
+
+function renderHabits(){
+ const el=document.getElementById('screen-habits'), logs=state.urgeLogs||[];
+ const since=new Date(); since.setDate(since.getDate()-6);
+ const recent=logs.filter(l=>new Date((l.date||todayISO())+'T00:00:00')>=new Date(since.toDateString()));
+ const active=state.habits.filter(h=>h.active!==false);
+ el.innerHTML=`
+ <div class="hero" style="margin-bottom:14px">
+  <div class="row between"><span class="tag" style="background:rgba(255,255,255,.18);color:white">کنترل شخصی</span><span style="font-size:1.6em">🌱</span></div>
+  <h1 style="color:white;margin-top:10px">مدیریت وابستگی‌ها</h1>
+  <p style="color:rgba(255,255,255,.84)">شناخت الگوها، ساختن فاصله و انتخاب آگاهانه؛ بدون سرزنش.</p>
+  <div class="grid2" style="margin-top:14px">
+   <button class="btn btn-block" style="background:white;color:#4338CA" onclick="openHabitForm()">＋ هدف جدید</button>
+   <button class="btn btn-block" style="background:rgba(255,255,255,.18);color:white;border:1px solid rgba(255,255,255,.25)" onclick="openUrgeLog()">ثبت یک میل</button>
+  </div>
+ </div>
+ <div class="grid2">
+  <div class="card"><div class="muted">هدف‌های فعال</div><div class="metric">${active.length}</div></div>
+  <div class="card"><div class="muted">ثبت‌های ۷ روز اخیر</div><div class="metric">${recent.length}</div></div>
+ </div>
+ <div class="card">
+  <div class="row between"><h2>هدف‌های من</h2><button class="btn btn-sm btn-ghost" onclick="openHabitForm()">افزودن</button></div>
+  ${active.length?active.map(h=>{
+   const count=logs.filter(l=>l.habitId===h.id).length, weekCount=recent.filter(l=>l.habitId===h.id).length;
+   const goal=h.goalMode==='quit'?'ترک با برنامه':h.goalMode==='reduce'?'کاهش تدریجی':'شناخت الگو';
+   return `<div class="card flat" style="background:var(--surface-2);margin:10px 0;padding:13px">
+    <div class="row between"><div><div style="font-weight:800">${esc(h.name)}</div><div class="muted">${esc(h.category||'سایر')} · ${goal}</div></div><span class="tag">${weekCount} ثبت / ۷ روز</span></div>
+    ${h.note?`<p style="margin-top:6px">${esc(h.note)}</p>`:''}
+    <div class="row wrap" style="margin-top:8px">
+     <button class="btn btn-sm btn-primary" onclick="openUrgeLog('${h.id}')">ثبت میل</button>
+     <button class="btn btn-sm btn-ghost" onclick="openHabitForm('${h.id}')">ویرایش</button>
+     <button class="btn btn-sm btn-ghost" onclick="deleteHabit('${h.id}')">حذف</button>
+    </div><div class="muted" style="margin-top:5px">مجموع ثبت‌ها: ${count}</div>
+   </div>`;
+  }).join(''):`<div class="empty"><div class="big">🌿</div>هنوز هدفی نساختی. هر رفتار تکراری یا وابستگی‌ای را که می‌خواهی بهتر مدیریت کنی اضافه کن.</div>`}
+ </div>
+ ${renderHabitStats()}
+ <div class="card"><div class="row between"><h3>ثبت‌های اخیر</h3><span class="muted">${logs.length} مورد</span></div>${recentUrgeLogs()}</div>
+ <div class="system-note">این بخش ابزار خودپایش و برنامه‌ریزی شخصی است؛ تشخیص پزشکی یا جایگزین کمک تخصصی نیست. یک لغزش، تمام پیشرفت قبلی را پاک نمی‌کند.</div>`;
+}
+function openHabitForm(id=null){
+ const old=id?state.habits.find(h=>h.id===id):null, h=old||{};
+ openSheet(`<h2>${old?'ویرایش هدف':'هدف جدید'}</h2><p>لازم نیست جزئیات خصوصی بنویسی.</p>
+ <label class="field"><span>نام هدف</span><input id="hf-name" type="text" maxlength="60" value="${esc(h.name||'')}" placeholder="مثلاً مدیریت زمان شبکه‌های اجتماعی"></label>
+ <label class="field"><span>دسته‌بندی</span><select id="hf-category">
+ <option value="فضای دیجیتال" ${h.category==='فضای دیجیتال'?'selected':''}>فضای دیجیتال و شبکه‌های اجتماعی</option>
+ <option value="بازی" ${h.category==='بازی'?'selected':''}>بازی و سرگرمی دیجیتال</option>
+ <option value="نیکوتین" ${h.category==='نیکوتین'?'selected':''}>نیکوتین و دخانیات</option>
+ <option value="قمار" ${h.category==='قمار'?'selected':''}>قمار و شرط‌بندی</option>
+ <option value="الکل" ${h.category==='الکل'?'selected':''}>مصرف الکل</option>
+ <option value="خرید" ${h.category==='خرید'?'selected':''}>خرید و هزینه‌کرد</option>
+ <option value="خوراک" ${h.category==='خوراک'?'selected':''}>الگوی خوردن</option>
+ <option value="مصرف مواد" ${h.category==='مصرف مواد'?'selected':''}>مصرف مواد</option>
+ <option value="دارو" ${h.category==='دارو'?'selected':''}>مصرف نادرست دارو</option>
+ <option value="کار" ${h.category==='کار'?'selected':''}>کار و بهره‌وری افراطی</option>
+ <option value="ورزش" ${h.category==='ورزش'?'selected':''}>ورزش و تمرین افراطی</option>
+ <option value="سایر" ${!h.category||h.category==='سایر'?'selected':''}>سایر رفتارها و وابستگی‌ها</option></select></label>
+ <label class="field"><span>هدف اصلی</span><select id="hf-goal">
+ <option value="reduce" ${h.goalMode==='reduce'?'selected':''}>کاهش تدریجی</option>
+ <option value="quit" ${h.goalMode==='quit'?'selected':''}>ترک با برنامه</option>
+ <option value="monitor" ${!h.goalMode||h.goalMode==='monitor'?'selected':''}>فعلاً فقط شناخت الگو</option></select></label>
+ <div class="grid2">
+ <label class="field"><span>میزان فعلی در هفته</span><input id="hf-base" type="number" min="0" max="999" value="${h.baselinePerWeek??''}" placeholder="اختیاری"></label>
+ <label class="field"><span>هدف هفتگی</span><input id="hf-target" type="number" min="0" max="999" value="${h.targetPerWeek??''}" placeholder="اختیاری"></label></div>
+ <label class="field"><span>یادداشت اختیاری</span><textarea id="hf-note" maxlength="300">${esc(h.note||'')}</textarea></label>
+ <button class="btn btn-primary btn-block" onclick="saveHabitForm('${old?old.id:''}')">ذخیره هدف</button>`);
+}
+function saveHabitForm(id=''){
+ const name=document.getElementById('hf-name').value.trim(); if(!name){toast('نام هدف را وارد کن');return;}
+ const old=id?state.habits.find(h=>h.id===id):null, base=document.getElementById('hf-base').value, target=document.getElementById('hf-target').value;
+ const item={...(old||{}),id:old?old.id:uid(),name,category:document.getElementById('hf-category').value,goalMode:document.getElementById('hf-goal').value,baselinePerWeek:base===''?null:Math.max(0,Number(base)||0),targetPerWeek:target===''?null:Math.max(0,Number(target)||0),note:document.getElementById('hf-note').value.trim(),createdAt:old?.createdAt||Date.now(),records:old?.records||{},active:true};
+ if(old)state.habits=state.habits.map(h=>h.id===old.id?item:h);else state.habits.push(item);
+ save();closeSheet();render('habits');toast('هدف ذخیره شد');
+}
+
+function toggleHabitToday(id){const h=state.habits.find(x=>x.id===id);if(!h)return;const d=todayISO();h.records=h.records||{};h.records[d]=(h.records[d]||0)+1;if(h.records[d]>h.targetCount)h.records[d]=0;award(2,1,'یک قدم برای عادت 🌱');save();render('habits');}
+
+
+
+function deleteHabit(id){if(!confirm('این هدف حذف شود؟'))return;state.habits=state.habits.filter(h=>h.id!==id);save();render('habits');}
+const TRIGGERS=['استرس','بی‌حوصلگی','تنهایی','خستگی','اضطراب','فشار اجتماعی','دسترسی آسان','عادت و تکرار','محیط یا مکان خاص','سایر'];
+function openUrgeLog(habitId=''){
+ openSheet(`<h2>ثبت میل یا وسوسه</h2><p>فقط چیزهایی را ثبت کن که برای شناخت الگوها مفیدند.</p>
+ <label class="field"><span>هدف مرتبط</span><select id="ug-habit"><option value="">بدون دسته‌بندی</option>${state.habits.map(h=>`<option value="${h.id}" ${h.id===habitId?'selected':''}>${esc(h.name)}</option>`).join('')}</select></label>
+ <label class="field"><span>محرک اصلی</span><div id="ug-triggers" class="row wrap">${TRIGGERS.map(t=>`<span class="chip" data-t="${t}">${t}</span>`).join('')}</div></label>
+ <label class="field"><span>شدت میل: <b id="ug-intval">۵</b> از ۱۰</span><input type="range" id="ug-intensity" min="0" max="10" value="5" oninput="document.getElementById('ug-intval').textContent=this.value"></label>
+ <label class="field"><span>چه کاری می‌تواند کمک کند؟</span><select id="ug-alternative"><option>تغییر محیط</option><option>پیاده‌روی کوتاه</option><option>تماس با یک فرد مطمئن</option><option>نوشیدن آب</option><option>تنفس آرام</option><option>شروع یک کار کوتاه</option><option>کنار گذاشتن وسیله محرک</option><option>سایر</option></select></label>
+ <label class="field"><span>یادداشت اختیاری</span><textarea id="ug-note" maxlength="240" placeholder="چه چیزی قبل از این اتفاق افتاد؟"></textarea></label>
+ <button class="btn btn-primary btn-block" onclick="saveUrgeAndOfferDelay()">ثبت و ادامه</button>`,()=>{document.querySelectorAll('#ug-triggers .chip').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('#ug-triggers .chip').forEach(x=>x.classList.remove('active'));c.classList.add('active')}));});
+}
+function saveUrgeAndOfferDelay(){
+ const delayDefault=Number(state.settings?.delayDefault)||10;
+ const trig=document.querySelector('#ug-triggers .chip.active');
+ const log={id:uid(),habitId:document.getElementById('ug-habit').value||null,trigger:trig?trig.dataset.t:'سایر',intensity:Number(document.getElementById('ug-intensity').value),alternative:document.getElementById('ug-alternative').value,note:document.getElementById('ug-note').value.trim(),date:todayISO(),createdAt:Date.now(),delayUsed:null,outcome:null,slip:false};
+ state.urgeLogs.push(log);save();closeSheet();
+ openSheet(`<h2>یک مکث کوتاه</h2><p>چند دقیقه فرصت بده تا انتخاب بعدی روشن‌تر شود.</p><div class="grid2" style="margin-bottom:10px">
+ <button class="btn btn-soft" onclick="startDelayTimer('${log.id}',5)">۵ دقیقه</button>
+ <button class="btn btn-primary" onclick="startDelayTimer('${log.id}',${delayDefault})">${delayDefault} دقیقه</button>
+ <button class="btn btn-soft" onclick="startDelayTimer('${log.id}',15)">۱۵ دقیقه</button>
+ <button class="btn btn-soft" onclick="startDelayTimer('${log.id}',20)">۲۰ دقیقه</button></div>
+ <button class="btn btn-ghost btn-block" onclick="markSlip('${log.id}')">این بار طبق برنامه پیش نرفت</button>`);
+}
+
+const DELAY_TIPS = ['از محیط فعلی خارج شو','کمی راه برو','آب بخور','گوشی رو کنار بذار','یه فعالیت دیگه شروع کن','چند نفس آروم بکش'];
+function startDelayTimer(logId, minutes){
+  closeSheet();
+  let secLeft = minutes*60;
+  openSheet(`
+    <h2 style="text-align:center">${minutes} دقیقه صبر می‌کنم</h2>
+    <div class="timerNum" id="delay-num">${fmtSec(secLeft)}</div>
+    <div class="card flat" style="background:var(--surface-2)">
+      <h3>در این مدت می‌تونی:</h3>
+      <div id="delay-tip">${DELAY_TIPS[0]}</div>
+    </div>
+    <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="stopDelayEarly('${logId}', ${minutes})">همین الان بررسی کن</button>
+  `);
+  let tipIdx=0;
+  clearInterval(habitDelayTimer);
+  habitDelayTimer = setInterval(()=>{
+    secLeft--;
+    const numEl = document.getElementById('delay-num'); if(numEl) numEl.textContent = fmtSec(secLeft);
+    if(secLeft%20===0){ tipIdx=(tipIdx+1)%DELAY_TIPS.length; const tipEl=document.getElementById('delay-tip'); if(tipEl) tipEl.textContent = DELAY_TIPS[tipIdx]; }
+    if(secLeft<=0){ clearInterval(habitDelayTimer); beep(); vibrate([60,40,60]); askStillCrave(logId, minutes); }
+  }, 1000);
+}
+function stopDelayEarly(logId, minutesUsed){ clearInterval(habitDelayTimer); askStillCrave(logId, Number(minutesUsed)||0); }
+function askStillCrave(logId, minutesUsed){
+  openSheet(`
+    <h2>هنوز این میل رو داری؟</h2>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn btn-soft btn-block" onclick="finishUrgeOutcome('${logId}', ${minutesUsed}, 'less')">کمتر شد</button>
+      <button class="btn btn-ghost btn-block" onclick="finishUrgeOutcome('${logId}', ${minutesUsed}, 'same')">همون‌طور مونده</button>
+      <button class="btn btn-ghost btn-block" onclick="finishUrgeOutcome('${logId}', ${minutesUsed}, 'more')">بیشتر شد</button>
+      <button class="btn btn-primary btn-block" onclick="finishUrgeOutcome('${logId}', ${minutesUsed}, 'resolved')">کاملاً برطرف شد</button>
+    </div>
+  `);
+}
+function finishUrgeOutcome(logId, minutesUsed, outcome){
+  const log = state.urgeLogs.find(l=>l.id===logId);
+  if(log){ log.delayUsed = minutesUsed; log.outcome = outcome; }
+  save(); closeSheet(); award(3,2,'ثبت نتیجه تکانه + سکه 🌿'); render(currentScreen);
+}
+function markSlip(logId){
+  const log = state.urgeLogs.find(l=>l.id===logId);
+  if(log) log.slip = true;
+  save(); closeSheet();
+  openSheet(`
+    <h2>مشکلی نیست</h2>
+    <p>یک اتفاق افتاد. بررسی کن چه چیزی باعثش شد و از همین‌جا ادامه بده.</p>
+    <button class="btn btn-primary btn-block" onclick="closeSheet()">باشه</button>
+  `);
+  render(currentScreen);
+}
+
+
+function renderHabitStats(){
+ const logs=state.urgeLogs||[];if(!logs.length)return '';
+ const avg=(logs.reduce((a,b)=>a+Number(b.intensity||0),0)/logs.length).toFixed(1), delayed=logs.filter(l=>Number(l.delayUsed)>0).length, eased=logs.filter(l=>l.outcome==='resolved'||l.outcome==='less').length;
+ const counts={};logs.forEach(l=>counts[l.trigger||'سایر']=(counts[l.trigger||'سایر']||0)+1);
+ const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+ return `<div class="card"><h3>نمای کلی پیشرفت</h3><div class="grid2">
+ <div><div class="muted">تعداد ثبت‌ها</div><div class="metric">${logs.length}</div></div>
+ <div><div class="muted">میانگین شدت میل</div><div class="metric">${avg}<small style="font-size:.45em"> / ۱۰</small></div></div>
+ <div><div class="muted">مکث‌های انجام‌شده</div><div class="metric">${delayed}</div></div>
+ <div><div class="muted">میل کمتر یا برطرف‌شده</div><div class="metric">${eased}</div></div></div>
+ <div class="divider"></div><div class="muted">محرک پرتکرار: <b>${top?esc(top[0]):'—'}</b></div>
+ <p class="muted" style="margin-top:8px">این آمار برای شناخت الگوهاست، نه سنجش ارزش یا موفقیت شخصی.</p></div>`;
+}
+function recentUrgeLogs(){
+ const list=[...(state.urgeLogs||[])].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).slice(0,8);
+ if(!list.length)return `<div class="empty"><div class="big">🫧</div>هنوز ثبتی وجود ندارد.</div>`;
+ const out={less:'کمتر شد',same:'بدون تغییر',more:'بیشتر شد',resolved:'برطرف شد'};
+ return list.map(l=>{const h=state.habits.find(x=>x.id===l.habitId);return `<div class="row between" style="padding:9px 0;border-bottom:1px solid var(--line);font-size:.9em">
+ <div><b>${esc(h?.name||'ثبت عمومی')}</b><div class="muted">${esc(l.trigger||'سایر')} · شدت ${Number(l.intensity||0)}/۱۰</div></div>
+ <span class="tag ${l.slip?'warn':''}">${l.slip?'نیاز به مرور':(out[l.outcome]||'ثبت‌شده')}</span></div>`;}).join('');
+}
+
+/* ===================== SLEEP ===================== */
+function renderSleep(){
+  const el = document.getElementById('screen-sleep');
+  const logs = [...state.sleepLogs].sort((a,b)=>b.date.localeCompare(a.date));
+  const avgQ = logs.length? (logs.reduce((a,b)=>a+Number(b.quality),0)/logs.length).toFixed(1) : '—';
+  el.innerHTML = `
+    <h1>خواب من</h1>
+    <div class="card">
+      <h3>هدف‌ها</h3>
+      <div class="grid2">
+        <label class="field"><span>زمان هدف خواب</span><input type="time" id="sl-target-bed" value="${state.profile.sleepTarget}"></label>
+        <label class="field"><span>زمان هدف بیداری</span><input type="time" id="sl-target-wake" value="${state.profile.wakeTarget}"></label>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="saveSleepTargets()">ذخیره هدف‌ها</button>
+    </div>
+    <button class="btn btn-primary btn-block" style="margin-bottom:12px" onclick="openSleepLogForm()">🌙 ثبت خواب دیشب</button>
+    <div class="card"><div class="muted">میانگین کیفیت خواب</div><h2>${avgQ} از ۵</h2></div>
+    <div class="card">
+      <h3>سابقه</h3>
+      ${logs.length? logs.slice(0,10).map(l=>`<div class="row between" style="padding:8px 0; border-bottom:1px solid var(--line)">
+        <div><div>${fmtDate(l.date)}</div><div class="muted" style="font-size:.82em">${l.bedTime||'—'} تا ${l.wakeTime||'—'}</div></div>
+        <div class="starrow">${[1,2,3,4,5].map(n=>`<span style="font-size:1em" class="${n<=l.quality?'star on':'star'}">★</span>`).join('')}</div>
+      </div>`).join('') : `<div class="empty"><div class="big">🌙</div>هنوز خوابی ثبت نشده</div>`}
+    </div>
+  `;
+}
+function saveSleepTargets(){
+  state.profile.sleepTarget = document.getElementById('sl-target-bed').value;
+  state.profile.wakeTarget = document.getElementById('sl-target-wake').value;
+  save(); toast('ذخیره شد');
+}
+function openSleepLogForm(){
+  openSheet(`
+    <h2>دیشب چطور خوابیدی؟</h2>
+    <div class="grid2">
+      <label class="field"><span>ساعت خواب</span><input type="time" id="slf-bed" value="${state.profile.sleepUsual}"></label>
+      <label class="field"><span>ساعت بیداری</span><input type="time" id="slf-wake" value="${state.profile.wakeUsual}"></label>
+    </div>
+    <label class="field"><span>کیفیت خواب</span>
+      <div class="starrow" id="slf-stars" style="justify-content:center; font-size:1.2em;">${[1,2,3,4,5].map(n=>`<span class="star" data-n="${n}">★</span>`).join('')}</div>
+    </label>
+    <div class="row wrap" style="gap:16px; margin:8px 0;">
+      <label class="row" style="gap:6px"><input type="checkbox" id="slf-mind"> ذهنم قبل خواب درگیر بود</label>
+      <label class="row" style="gap:6px"><input type="checkbox" id="slf-phone"> قبل خواب گوشی استفاده کردم</label>
+    </div>
+    <label class="field"><span>یادداشت (اختیاری)</span><textarea id="slf-note"></textarea></label>
+    <button class="btn btn-primary btn-block" onclick="saveSleepLog()">ذخیره</button>
+  `, ()=>{
+    let chosen = 3;
+    const stars = document.querySelectorAll('#slf-stars .star');
+    const paint = ()=>stars.forEach(s=>s.classList.toggle('on', Number(s.dataset.n)<=chosen));
+    stars.forEach(s=>s.addEventListener('click', ()=>{ chosen = Number(s.dataset.n); paint(); }));
+    paint();
+    document.getElementById('slf-stars').dataset.value = 3;
+    stars.forEach(s=>s.addEventListener('click', ()=>{ document.getElementById('slf-stars').dataset.value = s.dataset.n; }));
+  });
+}
+function saveSleepLog(){
+  const quality = document.getElementById('slf-stars').dataset.value || 3;
+  state.sleepLogs.push({
+    id:uid(), date:todayISO(), bedTime:document.getElementById('slf-bed').value, wakeTime:document.getElementById('slf-wake').value,
+    quality:Number(quality), mindRacing:document.getElementById('slf-mind').checked, phoneUse:document.getElementById('slf-phone').checked,
+    note:document.getElementById('slf-note').value.trim()
+  });
+  save(); closeSheet(); toast('ذخیره شد'); render(currentScreen);
+}
+
+/* ===================== MORE HUB ===================== */
+function renderMore(){
+  const el = document.getElementById('screen-more');
+  el.innerHTML = `
+    <h1>بیشتر</h1>
+    <div class="card">
+      <div class="moretile" onclick="openSub('notes')"><div class="ic">🗒️</div><div><div style="font-weight:600">یادداشت‌ها</div><div class="muted" style="font-size:.85em">${state.notes.length} یادداشت</div></div></div>
+      <div class="moretile" onclick="openSub('plan')"><div class="ic">📅</div><div><div style="font-weight:600">برنامه ۳۰ روزه</div><div class="muted" style="font-size:.85em">روز ${planDayNumber()} از ۳۰</div></div></div>
+      <div class="moretile" onclick="openSub('progress')"><div class="ic">📈</div><div><div style="font-weight:600">پیشرفت</div></div></div><div class="moretile" onclick="openSub('timeline')"><div class="ic">🗓️</div><div><div style="font-weight:600">Timeline روزانه</div><div class="muted" style="font-size:.85em">نمایش ساده‌ی روز</div></div></div><div class="moretile" onclick="openSub('review')"><div class="ic">🪞</div><div><div style="font-weight:600">مرور روزانه و هفتگی</div><div class="muted" style="font-size:.85em">۲ تا ۳ دقیقه</div></div></div><div class="moretile" onclick="openSub('games')"><div class="ic">🎮</div><div><div style="font-weight:600">بازی و پاداش</div><div class="muted" style="font-size:.85em">سکه، XP و آیتم‌های بازشدنی</div></div></div>
+      <div class="moretile" onclick="openSub('settings')"><div class="ic">⚙️</div><div><div style="font-weight:600">تنظیمات</div></div></div>
+      <div class="moretile" onclick="openSub('help')"><div class="ic">💛</div><div><div style="font-weight:600">کمک</div></div></div><div class="moretile" onclick="openAiInfo()"><div class="ic">✨</div><div><div style="font-weight:600">دستیار AI اختیاری</div><div class="muted" style="font-size:.85em">فقط با اجازه شما</div></div></div>
+    </div>
+    <div class="card">
+      <h3>جستجو</h3>
+      <input type="text" id="search-box" placeholder="جستجو در یادداشت‌ها، افکار و کارها...">
+      <div id="search-results" style="margin-top:10px"></div>
+    </div>
+  `;
+  document.getElementById('search-box').addEventListener('input', e=>doSearch(e.target.value));
+}
+function doSearch(q){
+  const box = document.getElementById('search-results');
+  q = q.trim().toLowerCase();
+  if(!q){ box.innerHTML=''; return; }
+  const results = [];
+  state.tasks.forEach(t=>{ if((t.title+t.desc).toLowerCase().includes(q)) results.push({type:'کار', text:t.title}); });
+  state.notes.forEach(n=>{ if((n.title+n.text).toLowerCase().includes(q)) results.push({type:'یادداشت', text:n.title||n.text.slice(0,40)}); });
+  state.thoughts.forEach(t=>{ if((t.text||'').toLowerCase().includes(q)) results.push({type:'فکر', text:t.text}); });
+  state.sleepLogs.forEach(l=>{ if((l.note||'').toLowerCase().includes(q)) results.push({type:'خواب', text:l.note}); });
+  box.innerHTML = results.length? results.slice(0,15).map(r=>`<div class="row" style="padding:6px 0; border-bottom:1px solid var(--line)"><span class="tag">${r.type}</span><span style="margin-right:8px">${esc(r.text)}</span></div>`).join('') : `<div class="muted">چیزی پیدا نشد</div>`;
+}
+
+/* ===================== NOTES ===================== */
+let noteFilter='all';
+function renderNotes(){
+  const el = document.getElementById('screen-notes');
+  let list = state.notes.filter(n=> noteFilter==='archived'? n.archived : !n.archived);
+  list.sort((a,b)=> (b.pinned-a.pinned) || b.date.localeCompare(a.date));
+  el.innerHTML = `
+    <div class="row" style="gap:8px; margin-bottom:6px;"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">یادداشت‌ها</h1></div>
+    <div class="segrow" style="margin-bottom:12px;">
+      <button class="${noteFilter==='all'?'active':''}" onclick="noteFilter='all';renderNotes()">همه</button>
+      <button class="${noteFilter==='archived'?'active':''}" onclick="noteFilter='archived';renderNotes()">بایگانی</button>
+    </div>
+    <button class="btn btn-primary btn-block" style="margin-bottom:12px" onclick="openNoteForm()">+ یادداشت جدید</button>
+    ${list.length? list.map(noteCard).join('') : `<div class="empty"><div class="big">🗒️</div>یادداشتی نیست</div>`}
+  `;
+}
+function noteCard(n){
+  return `<div class="card">
+    <div class="row between">
+      <div class="row" style="gap:6px">${n.pinned?'📌':''}<strong>${esc(n.title||'بدون عنوان')}</strong></div>
+      <span class="tag">${esc(n.category||'آزاد')}</span>
+    </div>
+    <p style="margin:6px 0">${esc(n.text).slice(0,140)}${n.text.length>140?'…':''}</p>
+    <div class="taskactions">
+      <button class="btn btn-sm btn-ghost" onclick="togglePin('${n.id}')">${n.pinned?'حذف پین':'پین'}</button>
+      <button class="btn btn-sm btn-ghost" onclick="toggleArchive('${n.id}')">${n.archived?'بازگردانی':'بایگانی'}</button>
+      <button class="btn btn-sm btn-soft" onclick="editNote('${n.id}')">ویرایش</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteNote('${n.id}')">حذف</button>
+    </div>
+  </div>`;
+}
+function openNoteForm(existing){
+  const n = existing || {};
+  openSheet(`
+    <h2>${existing? 'ویرایش یادداشت':'یادداشت جدید'}</h2>
+    <label class="field"><span>عنوان</span><input type="text" id="nf-title" value="${esc(n.title||'')}"></label>
+    <label class="field"><span>متن</span><textarea id="nf-text" style="min-height:120px">${esc(n.text||'')}</textarea></label>
+    <div class="grid2">
+      <label class="field"><span>دسته‌بندی</span><select id="nf-cat">
+        ${['فکرها','برنامه','خواب','عادت','روزانه','آزاد'].map(c=>`<option ${n.category===c?'selected':''}>${c}</option>`).join('')}
+      </select></label>
+      <label class="field"><span>برچسب</span><input type="text" id="nf-tag" value="${esc(n.tag||'')}"></label>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="saveNoteForm('${n.id||''}')">ذخیره</button>
+  `, ()=>document.getElementById('nf-title').focus());
+}
+function saveNoteForm(id){
+  const title = document.getElementById('nf-title').value.trim();
+  const text = document.getElementById('nf-text').value.trim();
+  if(!text){ toast('متنی بنویس'); return; }
+  if(id){
+    const n = state.notes.find(x=>x.id===id);
+    Object.assign(n, {title, text, category:document.getElementById('nf-cat').value, tag:document.getElementById('nf-tag').value.trim()});
+  } else {
+    state.notes.push({id:uid(), title, text, category:document.getElementById('nf-cat').value, tag:document.getElementById('nf-tag').value.trim(), date:todayISO(), pinned:false, archived:false});
+  }
+  save(); closeSheet(); render(currentScreen);
+}
+function editNote(id){ openNoteForm(state.notes.find(n=>n.id===id)); }
+function togglePin(id){ const n=state.notes.find(x=>x.id===id); n.pinned=!n.pinned; save(); render(currentScreen); }
+function toggleArchive(id){ const n=state.notes.find(x=>x.id===id); n.archived=!n.archived; save(); render(currentScreen); }
+function deleteNote(id){ if(!confirm('حذف بشه؟')) return; state.notes=state.notes.filter(n=>n.id!==id); save(); render(currentScreen); }
+
+/* ===================== 30-DAY PLAN ===================== */
+const PLAN_PHASES = [
+  {range:[1,7], title:'روزهای ۱ تا ۷ · شروع آرام', items:['آب بعد از بیداری','چند دقیقه نور روز','مرتب کردن تخت','بدون اسکرول بی‌هدف در ۲۰ دقیقه اول','ثبت افکار مزاحم']},
+  {range:[8,14], title:'روزهای ۸ تا ۱۴ · تثبیت روتین', items:['زمان بیداری تقریباً ثابت','یک بازه Focus انجام شد','۱۵ دقیقه زمان فکر کردن','زمان غذا نسبتاً ثابت','خواب در بازه هدف']},
+  {range:[15,21], title:'روزهای ۱۵ تا ۲۱ · تمرین فاصله‌گذاری', items:['حداقل یک بار تمرین Delay','تغییر محیط هنگام میل','فعالیت جایگزین امتحان شد','گوشی در فاصله دورتر بود','ثبت نتیجه بدون سرزنش']},
+  {range:[22,30], title:'روزهای ۲۲ تا ۳۰ · جمع‌بندی', items:['زمان بیداری تقریباً ثابت بود','حداقل یک کار مهم انجام دادم','حداقل ۱۰ دقیقه فعالیت بدنی داشتم','برای افکار مزاحم ثبت و بررسی کردم','قبل خواب محیط را آماده کردم']}
+];
+function phaseForDay(day){ return PLAN_PHASES.find(p=>day>=p.range[0]&&day<=p.range[1]) || PLAN_PHASES[3]; }
+function renderPlan(){
+  const el = document.getElementById('screen-plan');
+  const day = planDayNumber();
+  const phase = phaseForDay(day);
+  if(!state.plan30) state.plan30 = {dayChecks:{}};
+  if(!state.plan30.dayChecks) state.plan30.dayChecks = {};
+  const checks = state.plan30.dayChecks[day] || phase.items.map(()=>false);
+  const score = checks.filter(Boolean).length;
+  el.innerHTML = `
+    <div class="row" style="gap:8px; margin-bottom:6px;"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">برنامه ۳۰ روزه</h1></div>
+    <div class="card" style="background:var(--accent-soft); border-color:transparent;">
+      <div class="row between"><h2 style="color:var(--accent)">روز ${day} از ۳۰</h2><span>${phase.title}</span></div>
+      <div class="pbar" style="margin-top:8px;"><div style="width:${day/30*100}%"></div></div>
+    </div>
+    <div class="card">
+      <h3>چک‌لیست امروز</h3>
+      ${phase.items.map((it,i)=>`<div class="row" style="padding:8px 0; border-bottom:1px solid var(--line); gap:10px;">
+        <div class="check ${checks[i]?'done':''}" onclick="togglePlanCheck(${day}, ${i}, ${phase.items.length})">${checks[i]?'✓':''}</div>
+        <span>${it}</span>
+      </div>`).join('')}
+      <div class="row between" style="margin-top:10px;">
+        <span class="muted">امتیاز امروز: ${score} از ${phase.items.length}</span>
+        <span class="tag">${score>=Math.ceil(phase.items.length*0.6)? 'روز خوبی بود 🌿':'هر قدمی مهمه'}</span>
+      </div>
+    </div>
+    <div class="banner">هدف، بهتر شدن تدریجیه؛ نه بی‌نقص بودن. رد کردن یک روز اتفاق بدی نیست.</div>
+    <button class="btn btn-ghost btn-block" onclick="resetPlan()">شروع دوباره برنامه از روز ۱</button>
+  `;
+}
+function togglePlanCheck(day, idx, len){
+  if(!state.plan30.dayChecks[day]) state.plan30.dayChecks[day] = new Array(len).fill(false);
+  state.plan30.dayChecks[day][idx] = !state.plan30.dayChecks[day][idx]; if(state.plan30.dayChecks[day][idx]) award(3,1,'یک قدم جلو رفتی 🌱'); save(); render(currentScreen);
+}
+function resetPlan(){
+  if(!confirm('برنامه از روز ۱ شروع بشه؟')) return;
+  state.settings.planStart = todayISO(); state.plan30.dayChecks = {};
+  save(); render(currentScreen);
+}
+
+/* ===================== PROGRESS ===================== */
+function renderProgress(){
+  const el = document.getElementById('screen-progress');
+  const activeDays = new Set([...state.tasks.map(t=>t.completedAt), ...state.focusSessions.map(f=>f.date), ...state.sleepLogs.map(s=>s.date)].filter(Boolean)).size;
+  const totalFocus = state.focusSessions.reduce((a,b)=>a+b.minutes,0);
+  const doneTasks = state.tasks.filter(t=>t.done).length;
+  el.innerHTML = `
+    <div class="row" style="gap:8px; margin-bottom:6px;"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">پیشرفت</h1></div>
+    <div class="grid2">
+      <div class="card"><div class="muted">روزهای فعال</div><h2>${activeDays}</h2></div>
+      <div class="card"><div class="muted">کل دقایق فوکوس</div><h2>${totalFocus}</h2></div>
+      <div class="card"><div class="muted">کارهای تکمیل‌شده</div><h2>${doneTasks}</h2></div>
+      <div class="card"><div class="muted">روز برنامه ۳۰ روزه</div><h2>${planDayNumber()}</h2></div>
+    </div>
+    <div class="card">
+      <h3>فوکوس ۷ روز اخیر (دقیقه)</h3>
+      <canvas id="chart-focus" height="120"></canvas>
+    </div>
+    <div class="card">
+      <h3>کارهای تکمیل‌شده در ۷ روز اخیر</h3>
+      <canvas id="chart-tasks" height="120"></canvas>
+    </div>
+  `;
+  drawBarChart('chart-focus', last7(d=>state.focusSessions.filter(f=>f.date===d).reduce((a,b)=>a+b.minutes,0)));
+  drawBarChart('chart-tasks', last7(d=>state.tasks.filter(t=>t.completedAt===d).length));
+}
+function last7(fn){
+  const out=[];
+  for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const iso=d.toISOString().slice(0,10); out.push({label:d.getDate(), value:fn(iso)}); }
+  return out;
+}
+function drawBarChart(canvasId, data){
+  const c = document.getElementById(canvasId); if(!c) return;
+  const dpr = window.devicePixelRatio||1;
+  const w = c.clientWidth||300, h=120;
+  c.width = w*dpr; c.height = h*dpr;
+  const ctx = c.getContext('2d'); ctx.scale(dpr,dpr);
+  const max = Math.max(1, ...data.map(d=>d.value));
+  const bw = w/data.length;
+  const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink-dim').trim();
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  ctx.clearRect(0,0,w,h);
+  data.forEach((d,i)=>{
+    const barH = (d.value/max)*(h-24);
+    ctx.fillStyle = accent;
+    const bx = i*bw + bw*0.25, bwid = bw*0.5;
+    ctx.beginPath();
+    const r=4, x=bx, y=h-20-barH, ww=bwid, hh=Math.max(barH,2);
+    ctx.moveTo(x+r,y); ctx.arcTo(x+ww,y,x+ww,y+hh,r); ctx.arcTo(x+ww,y+hh,x,y+hh,r); ctx.arcTo(x,y+hh,x,y,r); ctx.arcTo(x,y,x+ww,y,r);
+    ctx.fill();
+    ctx.fillStyle = ink; ctx.font = '11px system-ui'; ctx.textAlign='center';
+    ctx.fillText(d.label, i*bw+bw/2, h-4);
+  });
+}
+
+/* ===================== TIMELINE & REVIEWS ===================== */
+function renderTimeline(){
+  const el=document.getElementById('screen-timeline');
+  const tasks=state.tasks.filter(t=>t.date===todayISO()&&!t.done).slice(0,8);
+  const events=[['صبح','☀️','شروع روز و بیداری'],...tasks.map(t=>['کار','📝',t.title]),['Focus','⏱️',sumFocusToday()+' دقیقه تمرکز'],['Time to Think','🧠',state.settings.thinkStart+' تا '+state.settings.thinkEnd],['آماده‌سازی خواب','🌙','زمان هدف '+state.profile.sleepTarget],['خواب','😴','هدف بیداری '+state.profile.wakeTarget]];
+  el.innerHTML=`<div class="row" style="gap:8px;margin-bottom:8px"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">Timeline روزانه</h1></div><div class="card"><p>یک نمای سبک از روز؛ قرار نیست همه‌چیز را کامل پر کنی.</p>${events.map((e,i)=>`<div class="row" style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="width:40px;height:40px;border-radius:13px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center">${e[1]}</div><div style="flex:1"><b>${e[0]}</b><div class="muted">${esc(String(e[2]))}</div></div><span class="muted">${i+1}</span></div>`).join('')}</div>`;
+}
+function renderReview(){
+  const el=document.getElementById('screen-review'); const today=todayISO(); const dr=state.dailyReviews.find(x=>x.date===today)||{};
+  el.innerHTML=`<div class="row" style="gap:8px;margin-bottom:8px"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">مرور روزانه</h1></div><div class="card"><p>حدود ۲ تا ۳ دقیقه. لازم نیست همه جواب‌ها عالی باشند.</p><label class="field"><span>امروز چه چیزی خوب پیش رفت؟</span><textarea id="rv-good">${esc(dr.good||'')}</textarea></label><label class="field"><span>چه چیزی سخت بود؟</span><textarea id="rv-hard">${esc(dr.hard||'')}</textarea></label><label class="field"><span>مهم‌ترین فکر امروز</span><textarea id="rv-thought">${esc(dr.thought||'')}</textarea></label><label class="field"><span>بزرگ‌ترین محرک امروز</span><input id="rv-trigger" value="${esc(dr.trigger||'')}"></label><label class="field"><span>فردا مهم‌ترین کار چیست؟</span><input id="rv-next" value="${esc(dr.next||'')}"></label><label class="field"><span>حال امروز: <b id="rv-mood-val">${dr.mood||3}</b> از ۵</span><input type="range" id="rv-mood" min="1" max="5" value="${dr.mood||3}" oninput="document.getElementById('rv-mood-val').textContent=this.value"></label><button class="btn btn-primary btn-block" onclick="saveDailyReview()">ذخیره مرور</button></div><div class="card"><h3>مرور هفتگی</h3><p>آخرین ۷ روز: ${last7(d=>state.tasks.filter(t=>t.completedAt===d).length).reduce((a,b)=>a+b.value,0)} کار تکمیل شده · ${last7(d=>state.focusSessions.filter(f=>f.date===d).reduce((a,b)=>a+b.minutes,0)).reduce((a,b)=>a+b.value,0)} دقیقه فوکوس</p><button class="btn btn-soft btn-block" onclick="openWeeklyReview()">ثبت مرور هفتگی</button></div>`;
+}
+function saveDailyReview(){const id=state.dailyReviews.findIndex(x=>x.date===todayISO());const d={id:id>=0?state.dailyReviews[id].id:uid(),date:todayISO(),good:g('rv-good'),hard:g('rv-hard'),thought:g('rv-thought'),trigger:g('rv-trigger'),next:g('rv-next'),mood:Number(document.getElementById('rv-mood').value)};if(id>=0)state.dailyReviews[id]=d;else state.dailyReviews.push(d);award(4,2,'مرور امروز ثبت شد 🪞');save();toast('مرور ذخیره شد');render('review');}
+function openWeeklyReview(){const week=new Date();week.setDate(week.getDate()-6);const focus=last7(d=>state.focusSessions.filter(f=>f.date===d).reduce((a,b)=>a+b.minutes,0)).reduce((a,b)=>a+b.value,0);openSheet(`<h2>مرور هفتگی 📊</h2><p>فوکوس این هفته: ${focus} دقیقه · کارهای تکمیل‌شده: ${last7(d=>state.tasks.filter(t=>t.completedAt===d).length).reduce((a,b)=>a+b.value,0)}</p><label class="field"><span>چه چیزی این هفته کمک کرد؟</span><textarea id="wr-good"></textarea></label><label class="field"><span>چه چیزی سخت بود؟</span><textarea id="wr-hard"></textarea></label><label class="field"><span>یک تغییر کوچک برای هفته بعد</span><textarea id="wr-next"></textarea></label><button class="btn btn-primary btn-block" onclick="saveWeeklyReview()">ذخیره</button>`);}
+function saveWeeklyReview(){state.weeklyReviews.push({id:uid(),date:todayISO(),good:g('wr-good'),hard:g('wr-hard'),next:g('wr-next'),focus:last7(d=>state.focusSessions.filter(f=>f.date===d).reduce((a,b)=>a+b.minutes,0)).reduce((a,b)=>a+b.value,0)});award(6,3,'مرور هفتگی ثبت شد 📊');save();closeSheet();render('review');}
+
+/* ===================== SETTINGS ===================== */
+function renderSettings(){
+  const el = document.getElementById('screen-settings');
+  const s = state.settings;
+  el.innerHTML = `
+    <div class="row" style="gap:8px; margin-bottom:6px;"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">تنظیمات</h1></div>
+
+    <div class="card">
+      <h3>عمومی</h3><label class="field"><span>زبان / Language</span><select id="st-lang"><option value="fa" ${s.language==='fa'?'selected':''}>فارسی</option><option value="en" ${s.language==='en'?'selected':''}>English</option></select></label>
+      <label class="field"><span>پوسته</span><select id="st-theme">
+        <option value="system" ${s.theme==='system'?'selected':''}>مطابق سیستم</option>
+        <option value="light" ${s.theme==='light'?'selected':''}>روشن</option>
+        <option value="dark" ${s.theme==='dark'?'selected':''}>تیره</option>
+      </select></label>
+      <label class="field"><span>اندازه متن</span><select id="st-font">
+        <option value="sm" ${s.fontSize==='sm'?'selected':''}>کوچک</option>
+        <option value="md" ${s.fontSize==='md'?'selected':''}>متوسط</option>
+        <option value="lg" ${s.fontSize==='lg'?'selected':''}>بزرگ</option>
+      </select></label>
+      <label class="row" style="gap:8px; margin-top:4px;"><input type="checkbox" id="st-sound" ${s.sound?'checked':''}> صدا</label><br>
+      <label class="row" style="gap:8px; margin-top:8px;"><input type="checkbox" id="st-vib" ${s.vibration?'checked':''}> لرزش</label>
+    </div>
+
+    <div class="card"><h3>ظاهر و تم</h3><div class="theme-preview" style="${s.themeImage?`background-image:url(${s.themeImage})`:``}"></div><label class="btn btn-soft btn-block" style="margin-top:10px">🖼️ انتخاب تصویر برای تم<input id="theme-file" type="file" accept="image/*" style="display:none" onchange="loadThemeImage(this)"></label><button class="btn btn-ghost btn-block" onclick="clearThemeImage()">پاک کردن تصویر تم</button></div><div class="card"><h3>زمان‌ها</h3><p>ساعت ۰ تا ۲۳ و دقیقه ۰ تا ۵۹.</p>${timeFields("st-wake",state.profile.wakeTarget)}${timeFields("st-sleep",state.profile.sleepTarget)}${timeFields("st-think-a",s.thinkStart)}${timeFields("st-think-b",s.thinkEnd)}</div><div class="card"><h3>ADHD</h3>
+      <div class="grid2">
+        <label class="field"><span>مدت تمرکز (دقیقه)</span><input type="number" id="st-focus" value="${s.focus}"></label>
+        <label class="field"><span>مدت استراحت (دقیقه)</span><input type="number" id="st-brk" value="${s.brk}"></label>
+      </div>
+      <label class="field"><span>تعداد کارهای نمایش در خانه</span><input type="number" id="st-home" value="${state.homeQuickTasks||3}"></label>
+    </div>
+
+    <div class="card">
+      <h3>عادت</h3>
+      <label class="field"><span>مدت پیش‌فرض Delay (دقیقه)</span><input type="number" id="st-delay" value="${s.delayDefault}"></label>
+    </div>
+
+    <div class="card"><h3>اعلان‌ها 🔔</h3>
+      <label class="row" style="gap:8px"><input type="checkbox" id="st-notify-enabled" ${s.notifications.enabled?'checked':''}> فعال بودن اعلان‌ها</label>
+      <div class="grid2" style="margin-top:10px">
+        <label class="field"><span>یادآوری فکر کردن</span>${timeFields("st-not-think",s.notifications.thinkTime)}</label>
+        <label class="field"><span>آماده‌سازی خواب</span>${timeFields("st-not-sleep",s.notifications.sleepTime)}</label>
+        <label class="field"><span>یادآوری بیداری</span>${timeFields("st-not-wake",s.notifications.wakeTime)}</label>
+      </div>
+      <label class="row" style="gap:8px"><input type="checkbox" id="st-not-think-on" ${s.notifications.think?'checked':''}> اعلان زمان فکر کردن</label>
+      <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="st-not-sleep-on" ${s.notifications.sleep?'checked':''}> اعلان آماده‌سازی خواب</label>
+      <label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="st-not-wake-on" ${s.notifications.wake?'checked':''}> اعلان بیداری</label>
+      <label class="field" style="margin-top:12px"><span>روزهای فعال اعلان‌ها</span><div class="row wrap" id="st-not-days">${[0,1,2,3,4,5,6].map(d=>`<span class="chip ${s.notifications.days.includes(d)?'active':''}" data-day="${d}">${['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'][d]}</span>`).join('')}</div></label><button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="requestNotifications()">اجازه اعلان‌ها</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="openNotificationSettings()">تنظیمات اعلان‌های Android</button>
+    </div>
+
+    <div class="card"><h3>قفل خصوصی 🔐</h3>
+      <label class="row" style="gap:8px"><input type="checkbox" id="st-lock" ${s.lockEnabled?'checked':''} onchange="toggleAppLock(this.checked)"> قفل برنامه</label>
+      <p class="muted" style="margin-top:8px">PIN فقط به‌صورت hash‌شده در حافظه خصوصی Android نگهداری می‌شود.</p>
+      <button class="btn btn-soft btn-block" onclick="setupPin()">تنظیم/تغییر PIN</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="unlockBiometric()">تست احراز هویت زیستی</button>
+    </div>
+
+    <div class="card"><h3>حریم خصوصی</h3>
+      <p>اطلاعات اصلی به‌صورت local ذخیره می‌شوند و بدون اجازه به سرویس AI یا سرور ارسال نمی‌شوند.</p>
+      <button class="btn btn-soft btn-block" onclick="exportData()">خروجی گرفتن از اطلاعات (Export)</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="openImport()">وارد کردن اطلاعات (Import)</button>
+      <button class="btn btn-danger btn-block" style="margin-top:8px" onclick="deleteAllData()">حذف کامل همه اطلاعات</button>
+    </div>
+
+    <button class="btn btn-primary btn-block" onclick="saveSettingsForm()">ذخیره تنظیمات</button>
+  `;
+  document.querySelectorAll('#st-not-days .chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('active')));
+}
+function loadThemeImage(input){const file=input.files&&input.files[0];if(!file)return;if(file.size>1500000){toast('تصویر خیلی بزرگه؛ سبک‌تر انتخاب کن');return;}const r=new FileReader();r.onload=()=>{state.settings.themeImage=r.result;save();applyTheme();render('settings');toast('تم تصویر ذخیره شد ✨')};r.readAsDataURL(file);} function clearThemeImage(){state.settings.themeImage='';save();applyTheme();render('settings');}
+function requestNotifications(){if(window.Android&&Android.requestNotificationPermission)Android.requestNotificationPermission();}
+function openNotificationSettings(){if(window.Android&&Android.openAppNotificationSettings)Android.openAppNotificationSettings();}
+function setupPin(){openSheet(`<h2>تنظیم PIN 🔐</h2><p>حداقل ۴ رقم انتخاب کن.</p><input id="pin1" type="password" inputmode="numeric" maxlength=8 placeholder="PIN جدید"><input id="pin2" type="password" inputmode="numeric" maxlength=8 placeholder="تکرار PIN" style="margin-top:8px"><button class="btn btn-primary btn-block" style="margin-top:12px" onclick="savePinSetup()">ذخیره PIN</button>`);}
+function savePinSetup(){const a=document.getElementById('pin1').value,b=document.getElementById('pin2').value;if(a.length<4||a!==b){toast('PIN باید حداقل ۴ رقم و یکسان باشد');return;}if(window.Android&&Android.setPin&&Android.setPin(a)){state.settings.lockEnabled=true;save();if(Android.setLockEnabled)Android.setLockEnabled(true);closeSheet();render('settings');toast('قفل فعال شد 🔐');}}
+function toggleAppLock(enabled){if(enabled){if(window.Android&&Android.hasPin&&Android.hasPin()){state.settings.lockEnabled=true;if(Android.setLockEnabled)Android.setLockEnabled(true);save();toast('قفل فعال شد');}else{setupPin();document.getElementById('st-lock').checked=false;}}else{state.settings.lockEnabled=false;if(window.Android&&Android.setLockEnabled)Android.setLockEnabled(false);save();toast('قفل خاموش شد');}}
+function scheduleNotifications(){const n=state.settings.notifications||{};if(!window.Android)return;const days=(n.days||[0,1,2,3,4,5,6]).join(',');const items=[['think','MindOff • زمان فکر کردن','وقتشه به فکرهایی که ذخیره کردی رسیدگی کنی.',n.thinkTime,n.enabled&&n.think],['sleep','MindOff • آماده‌سازی خواب','وقتشه آروم‌تر بشی و برای خواب آماده شی 🌙',n.sleepTime,n.enabled&&n.sleep],['wake','MindOff • شروع روز','صبح بخیر ☀️ روزت رو ساده شروع کن.',n.wakeTime,n.enabled&&n.wake]];items.forEach(x=>{const [h,m]=x[3].split(':').map(Number);if(Android.scheduleWeekly)Android.scheduleWeekly(x[0],x[1],x[2],h,m,days,!!x[4]);else if(Android.scheduleDaily)Android.scheduleDaily(x[0],x[1],x[2],h,m,!!x[4]);});}
+function saveSettingsForm(){
+  state.settings.theme = document.getElementById('st-theme').value; state.settings.language=document.getElementById('st-lang').value; const wt=readTimeFields('st-wake','زمان هدف بیداری'), st=readTimeFields('st-sleep','زمان هدف خواب'), ta=readTimeFields('st-think-a','شروع زمان فکر کردن'), tb=readTimeFields('st-think-b','پایان زمان فکر کردن'); if(!wt||!st||!ta||!tb)return; state.profile.wakeTarget=wt; state.profile.sleepTarget=st; state.settings.thinkStart=ta; state.settings.thinkEnd=tb;
+  state.settings.fontSize = document.getElementById('st-font').value;
+  state.settings.sound = document.getElementById('st-sound').checked;
+  state.settings.vibration = document.getElementById('st-vib').checked;
+  state.settings.focus = parseInt(document.getElementById('st-focus').value)||25;
+  state.settings.brk = parseInt(document.getElementById('st-brk').value)||5;
+  state.homeQuickTasks = parseInt(document.getElementById('st-home').value)||3;
+  state.settings.delayDefault = parseInt(document.getElementById('st-delay').value)||10;
+  state.settings.lockEnabled = !!document.getElementById('st-lock').checked;
+  const ns=state.settings.notifications||{}; ns.enabled=document.getElementById('st-notify-enabled').checked; ns.think=document.getElementById('st-not-think-on').checked; ns.sleep=document.getElementById('st-not-sleep-on').checked; ns.wake=document.getElementById('st-not-wake-on').checked;
+  const nt=readTimeFields('st-not-think','زمان اعلان فکر کردن'), nsl=readTimeFields('st-not-sleep','زمان اعلان خواب'), nw=readTimeFields('st-not-wake','زمان اعلان بیداری'); if(!nt||!nsl||!nw)return; ns.thinkTime=nt;ns.sleepTime=nsl;ns.wakeTime=nw;ns.days=[...document.querySelectorAll('#st-not-days .chip.active')].map(x=>Number(x.dataset.day));if(!ns.days.length){toast('حداقل یک روز اعلان را انتخاب کن');return;}state.settings.notifications=ns;
+  save(); if(window.Android&&Android.setLockEnabled)Android.setLockEnabled(state.settings.lockEnabled); scheduleNotifications(); applyTheme(); applyLanguage(); toast('تنظیمات ذخیره شد ✓');
+}
+function exportData(){
+  const json=JSON.stringify(state,null,2);
+  if(window.Android&&Android.exportJson){Android.exportJson(json,'MindOff-backup-'+todayISO()+'.json');toast('محل ذخیره فایل را انتخاب کن');return;}
+  openSheet(`<h2>خروجی اطلاعات</h2><textarea style="min-height:220px" readonly>${esc(json)}</textarea>`);
+}
+function openImport(){
+  if(window.Android&&Android.importJson){Android.importJson();toast('فایل پشتیبان را انتخاب کن');return;}
+  openSheet(`<h2>وارد کردن اطلاعات</h2><textarea id="imp-text" style="min-height:180px"></textarea><button class="btn btn-primary btn-block" style="margin-top:10px" onclick="doImport()">وارد کردن</button>`);
+}
+function doImport(){try{window.nativeImport(document.getElementById('imp-text').value);}catch(e){toast('فایل معتبر نیست');}}
+function deleteAllData(){
+  if(!confirm('همه اطلاعات برای همیشه حذف بشن؟')) return;
+  if(!confirm('مطمئنی؟ این کار قابل بازگشت نیست.')) return;
+  localStorage.removeItem(LS_KEY);
+  state = defaultState(); if(window.Android&&Android.setLockEnabled)Android.setLockEnabled(false); if(window.Android&&Android.clearPin)Android.clearPin(); save(); applyTheme(); goto('home');
+}
+
+/* ===================== REWARD ARCADE ===================== */
+let gameTimer=null;
+function renderGames(){const el=document.getElementById('screen-games');const r=state.rewards||{coins:0,xp:0,unlocks:[],gamesPlayed:0};el.innerHTML=`<div class="row" style="gap:8px;margin-bottom:10px"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">بازی و پاداش</h1></div><div class="hero"><div class="row between"><div><div style="opacity:.8">آرکید MindOff</div><div class="metric">${r.xp} XP</div><div style="margin-top:7px" class="coin">🪙 ${r.coins} سکه</div></div><div class="avatar">🎮</div></div></div><div class="card" style="margin-top:12px"><h3>هر پیشرفت کوچیک، سوخت بازیه 🔥</h3><p>کارها و Focus بهت XP و سکه می‌دن. جایزه‌ها تزئینی و قابل بازکردنن؛ قرار نیست رکوردت معیار ارزش تو باشه.</p></div><div class="gamegrid"><div class="gametile" onclick="startTapGame()"><div class="emoji">⚡</div><strong>Focus Dash</strong><small>در ۲۰ ثانیه هدف‌ها رو بگیر</small></div><div class="gametile" onclick="startMemoryGame()"><div class="emoji">🧠</div><strong>Memory Flip</strong><small>جفت‌های مشابه رو پیدا کن</small></div><div class="gametile" onclick="startCalmGame()"><div class="emoji">🌊</div><strong>Calm Catch</strong><small>دایره‌های آرام رو بگیر</small></div><div class="gametile" onclick="showRewards()"><div class="emoji">🎁</div><strong>جعبه جوایز</strong><small>${r.unlocks.length} آیتم باز شده</small></div></div><div id="game-area" style="margin-top:12px"></div>`}
+function finishGame(score){state.rewards.gamesPlayed++;award(5+Math.min(25,score),2+Math.floor(score/5),'پاداش بازی گرفتی 🎁');render('games')}
+function startTapGame(){clearInterval(gameTimer);let score=0,time=20;document.getElementById('game-area').innerHTML=`<div class="card"><div class="row between"><h3>Focus Dash</h3><span class="tag" id="gtime">20s</span></div><div class="gameboard" id="tapboard"></div><div class="row between" style="margin-top:10px"><span>امتیاز: <b id="gscore">0</b></span><button class="btn btn-ghost btn-sm" onclick="clearInterval(gameTimer);render('games')">خروج</button></div></div>`;const b=document.getElementById('tapboard');function spawn(){b.innerHTML='';const t=document.createElement('button');t.className='target';t.textContent='+';t.style.left=(8+Math.random()*78)+'%';t.style.top=(8+Math.random()*70)+'%';t.onclick=()=>{score++;document.getElementById('gscore').textContent=score;spawn()};b.appendChild(t)}spawn();gameTimer=setInterval(()=>{time--;document.getElementById('gtime').textContent=time+'s';if(time<=0){clearInterval(gameTimer);finishGame(score)}},1000)}
+function startMemoryGame(){clearInterval(gameTimer);const vals=['★','★','●','●','▲','▲','◆','◆'];let deck=[...vals].sort(()=>Math.random()-.5),open=[],matched=0;document.getElementById('game-area').innerHTML=`<div class="card"><div class="row between"><h3>Memory Flip</h3><span class="tag" id="mstatus">0 / 4</span></div><div class="memorygrid" id="memorygrid"></div></div>`;const g=document.getElementById('memorygrid');deck.forEach(v=>{const c=document.createElement('button');c.className='memorycard';c.textContent=v;c.onclick=()=>{if(c.classList.contains('matched')||c.classList.contains('open')||open.length===2)return;c.classList.add('open');open.push([c,v]);if(open.length===2){if(open[0][1]===open[1][1]){open.forEach(x=>x[0].classList.add('matched'));open=[];matched++;document.getElementById('mstatus').textContent=matched+' / 4';if(matched===4)finishGame(18)}else setTimeout(()=>{open.forEach(x=>x[0].classList.remove('open'));open=[]},550)}};g.appendChild(c)})}
+function startCalmGame(){clearInterval(gameTimer);let score=0,time=20;document.getElementById('game-area').innerHTML=`<div class="card"><div class="row between"><h3>Calm Catch</h3><span class="tag" id="ctime">20s</span></div><div class="gameboard" id="calmboard"></div><div class="row between" style="margin-top:10px"><span>امتیاز: <b id="cscore">0</b></span></div></div>`;const b=document.getElementById('calmboard');function spawn(){b.innerHTML='';const t=document.createElement('button');t.className='target';t.textContent='○';t.style.opacity=.8;t.style.left=(8+Math.random()*78)+'%';t.style.top=(8+Math.random()*70)+'%';t.onclick=()=>{score++;document.getElementById('cscore').textContent=score;spawn()};b.appendChild(t)}spawn();gameTimer=setInterval(()=>{time--;document.getElementById('ctime').textContent=time+'s';if(time<=0){clearInterval(gameTimer);finishGame(score)}},1000)}
+function buyReward(key,cost){const r=state.rewards;if(r.unlocks.includes(key)){toast('این جایزه قبلاً باز شده ✨');return;}if(r.coins<cost){toast('سکه کافی نیست');return;}r.coins-=cost;r.unlocks.push(key);if(key==='theme-neon'){state.settings.rewardTheme='neon';}if(key==='badge-flow'){state.settings.badge='flow';}save();applyTheme();closeSheet();render('games');toast('جایزه باز شد 🎁');}
+function showRewards(){const r=state.rewards;const unlocked=k=>r.unlocks.includes(k);openSheet(`<h2>جعبه جوایز 🎁</h2><p>سکه‌ها از کار، Focus و بازی به‌دست میان. جایزه‌ها تزئینی‌اند؛ لازم نیست همه را جمع کنی.</p><div class="reward-item"><span>🎨</span><div style="flex:1"><b>تم Neon</b><div class="muted">رنگ‌بندی آرکید برای اپ · ۵۰ سکه</div></div>${unlocked('theme-neon')?'<span>✓ باز</span>':'<button class="btn btn-sm btn-soft" onclick="buyReward(\'theme-neon\',50)">باز کن</button>'}</div><div class="reward-item"><span>🪄</span><div style="flex:1"><b>Badge Focus</b><div class="muted">نشان تمرکز · ۱۰۰ سکه</div></div>${unlocked('badge-focus')?'<span>✓ باز</span>':'<button class="btn btn-sm btn-soft" onclick="buyReward(\'badge-focus\',100)">باز کن</button>'}</div><div class="reward-item"><span>🌊</span><div style="flex:1"><b>Badge Flow</b><div class="muted">نشان پیشرفت پیوسته · ۲۰۰ سکه</div></div>${unlocked('badge-flow')?'<span>✓ باز</span>':'<button class="btn btn-sm btn-soft" onclick="buyReward(\'badge-flow\',200)">باز کن</button>'}</div><button class="btn btn-primary btn-block" style="margin-top:12px" onclick="closeSheet()">بستن</button>`)}
+
+/* ===================== HELP ===================== */
+function renderHelp(){
+  const el = document.getElementById('screen-help');
+  el.innerHTML = `
+    <div class="row" style="gap:8px; margin-bottom:6px;"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">کمک</h1></div>
+    <div class="card">
+      <p>این اپ یه ابزار خودمدیریتی‌ه، نه یه ابزار تشخیص یا درمان. اگه حس می‌کنی وضعیت برات سنگین یا غیرقابل‌کنترل شده، خوبه که با یه فرد قابل‌اعتماد — مثل یکی از والدین، معلم، یا مشاور مدرسه — درباره‌ش حرف بزنی.</p>
+      <p>حرف زدن دربارهٔ اینکه یه چیزی سخته، نشونهٔ ضعف نیست؛ یه قدم بزرگ به جلوئه.</p>
+    </div>
+  `;
+}
+
+
+const I18N={'خانه':'Home','کارها':'Tasks','ذهن':'Mind','عادت‌ها':'Habits','خواب':'Sleep','بیشتر':'More','یادداشت‌ها':'Notes','برنامه ۳۰ روزه':'30-Day Plan','پیشرفت':'Progress','تنظیمات':'Settings','کمک':'Help','بازی و پاداش':'Arcade & Rewards','افزودن سریع':'Quick Add','کار':'Task','فکر':'Thought','یادداشت':'Note','میل/تکانه':'Urge','ثبت خواب':'Sleep Log','فوکوس':'Focus','ذهن من':'My Mind','مدیریت عادت':'Habit Control','ذخیره':'Save','حذف':'Delete','ویرایش':'Edit','بایگانی':'Archive','پین':'Pin','جستجو':'Search','ظاهر و تم':'Appearance & Theme','زمان‌ها':'Time settings','عمومی':'General','حریم خصوصی':'Privacy','صدا':'Sound','لرزش':'Vibration','پیشرفت':'Progress'};function applyLanguage(){const en=state.settings.language==='en';document.documentElement.lang=en?'en':'fa';document.documentElement.dir=en?'ltr':'rtl';if(!en)return;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(I18N[t])n.nodeValue=n.nodeValue.replace(t,I18N[t]);}document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(x=>{if(I18N[x.placeholder])x.placeholder=I18N[x.placeholder]})}
+
+/* ===================== MINDOFF V4 OVERRIDES ===================== */
+function ensureRewardState(){
+  const base={coins:0,xp:0,unlocks:[],gamesPlayed:0,pet:null,ownedPets:[],ownedItems:[],shopPrestige:0};
+  state.rewards=Object.assign(base,state.rewards||{});
+  state.rewards.ownedPets=state.rewards.ownedPets||[]; state.rewards.ownedItems=state.rewards.ownedItems||[];
+  return state.rewards;
+}
+function ensureSettings(){
+  state.settings=Object.assign({theme:'system',fontSize:'md',focus:25,brk:5,delayDefault:10,sound:true,vibration:true,language:'fa',thinkStart:'19:00',thinkEnd:'19:15',planStart:null,lockEnabled:false,lockDelay:0,themeImage:'',wakeTarget:'07:00',sleepTarget:'23:30',firstDay:'sat',hour12:false,notifications:{enabled:true,think:true,sleep:true,wake:true,thinkTime:'19:00',sleepTime:'23:00',wakeTime:'07:00',days:[0,1,2,3,4,5,6]}},state.settings||{});
+  state.settings.notifications=Object.assign({enabled:true,think:true,sleep:true,wake:true,thinkTime:'19:00',sleepTime:'23:00',wakeTime:'07:00',days:[0,1,2,3,4,5,6]},state.settings.notifications||{});
+  if(![0,60000,300000,900000].includes(Number(state.settings.lockDelay))) state.settings.lockDelay=0;
+}
+ensureSettings(); ensureRewardState();
+
+function applyTheme(){
+  ensureSettings();
+  const root=document.documentElement, t=state.settings.theme||'system';
+  const dark=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  root.setAttribute('data-theme',dark?'dark':'light');
+  const scale={sm:.92,md:1,lg:1.14}[state.settings.fontSize]||1;
+  root.style.setProperty('--font-scale',scale);
+  root.style.setProperty('--accent',state.settings.rewardTheme==='neon'?'#FF4FD8':dark?'#8B83FF':'#635BFF');
+  root.style.setProperty('--accent-soft',state.settings.rewardTheme==='neon'?(dark?'#4B1942':'#FFE3F6'):(dark?'#28264B':'#E9E7FF'));
+  document.body.style.backgroundImage=state.settings.themeImage?`url(${state.settings.themeImage})`:'';
+  document.body.style.backgroundSize=state.settings.themeImage?'cover':'';
+  document.body.style.backgroundAttachment=state.settings.themeImage?'fixed':'';
+}
+if(window.matchMedia){const mq=window.matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?.('change',()=>{if(state.settings.theme==='system')applyTheme();});}
+
+const EN={
+'خانه':'Home','کارها':'Tasks','ذهن':'Mind','عادت‌ها':'Habits','خواب':'Sleep','بیشتر':'More','یادداشت‌ها':'Notes','برنامه ۳۰ روزه':'30-Day Plan','پیشرفت':'Progress','تنظیمات':'Settings','کمک':'Help','بازی و پاداش':'Arcade & Rewards','افزودن سریع':'Quick Add','کار':'Task','فکر':'Thought','یادداشت':'Note','میل/تکانه':'Urge','ثبت خواب':'Sleep Log','فوکوس':'Focus','ذهن من':'My Mind','مدیریت عادت':'Habit Control','ذخیره':'Save','حذف':'Delete','ویرایش':'Edit','بایگانی':'Archive','پین':'Pin','جستجو':'Search','ظاهر و تم':'Appearance & Theme','زمان‌ها':'Time settings','عمومی':'General','حریم خصوصی':'Privacy','صدا':'Sound','لرزش':'Vibration','پیشرفت':'Progress','راهنما':'Guide','فروشگاه سکه':'Coin Shop','فروشگاه':'Shop','پت':'Pets','بازی‌ها':'Games','جعبه جوایز':'Reward Box','موجودی سکه':'Coin balance','امتیاز':'Points','پوسته':'Theme','مطابق سیستم':'System','روشن':'Light','تیره':'Dark','اندازه متن':'Text size','کوچک':'Small','متوسط':'Medium','بزرگ':'Large','فعال بودن اعلان‌ها':'Notifications enabled','قفل برنامه':'App lock','ذخیره تنظیمات':'Save settings','دستیار AI اختیاری':'Optional AI Assistant','راهنمای کامل':'Complete guide','مرور روزانه و هفتگی':'Daily & Weekly Review','Timeline روزانه':'Daily Timeline','کمک':'Help','یادداشت جدید':'New note','همه':'All','بایگانی':'Archived','بازگردانی':'Restore','بستن':'Close','باز کن':'Unlock','باز شد':'Unlocked','سکه کافی نیست':'Not enough coins','حذف بشه؟':'Delete this item?','در حال دریافت پاسخ...':'Thinking...','ارسال':'Send','تأیید':'Confirm','لغو':'Cancel','توکن':'API token','مدل':'Model','تحلیل':'Analyze','مشاور':'Assistant','انصراف':'Cancel','راهنما':'Guide'
+};
+function applyLanguage(){
+  ensureSettings(); const en=state.settings.language==='en'; document.documentElement.lang=en?'en':'fa'; document.documentElement.dir=en?'ltr':'rtl';
+  const dict=en?EN:null; if(!dict)return;
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n;
+  while(n=w.nextNode()){const raw=n.nodeValue; const trimmed=raw.trim(); if(dict[trimmed]) n.nodeValue=raw.replace(trimmed,dict[trimmed]);}
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(x=>{if(dict[x.placeholder])x.placeholder=dict[x.placeholder]});
+}
+function save(){try{ensureSettings();ensureRewardState();const json=JSON.stringify(state);localStorage.setItem(LS_KEY,json);if(window.Android&&Android.saveState)Android.saveState(json);}catch(e){toast('ذخیره‌سازی ناموفق بود')}}
+function award(xp,coins,msg){
+  const r=ensureRewardState(); r.xp=Math.max(0,r.xp+Math.max(0,Number(xp)||0)); r.coins=Math.max(0,r.coins+Math.max(0,Number(coins)||0));
+  const thresholds=[[50,'theme-neon'],[120,'badge-focus'],[250,'badge-flow'],[500,'pet-starter']];
+  thresholds.forEach(([n,k])=>{if(r.xp>=n&&!r.unlocks.includes(k)){r.unlocks.push(k);toast('یه آیتم جدید باز شد ✨');beep();}}); save(); if(msg)toast(msg);
+}
+function gameAward(){ /* deliberately empty: games never generate points or coins */ }
+function finishGame(score){const r=ensureRewardState();r.gamesPlayed++;save();beep();toast('بازی تموم شد 🎮');render('games');}
+
+function liveClock(){
+  const now=new Date(), en=state.settings.language==='en';
+  const time=new Intl.DateTimeFormat(en?'en-GB':'fa-IR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:!!state.settings.hour12}).format(now);
+  const date=new Intl.DateTimeFormat(en?'en-US':'fa-IR-u-ca-persian',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(now);
+  document.querySelectorAll('[data-live-time]').forEach(x=>x.textContent=time);
+  document.querySelectorAll('[data-live-date]').forEach(x=>x.textContent=date);
+  const el=document.getElementById('live-sleep'); if(el){el.textContent=fmtMinsToHM(minutesUntil(state.profile.sleepTarget));}
+}
+setInterval(liveClock,1000);
+
+function renderHome(){
+  maybeOnboard(); const el=document.getElementById('screen-home'); const todays=state.tasks.filter(t=>!t.done&&(!t.date||t.date<=todayISO())).sort((a,b)=>({high:0,med:1,low:2}[a.priority]-({high:0,med:1,low:2}[b.priority]))); const top3=todays.slice(0,state.homeQuickTasks||3); const doneToday=state.tasks.filter(t=>t.done&&t.completedAt===todayISO()).length; const r=ensureRewardState();
+  el.innerHTML=`<div class="row between" style="margin-bottom:10px"><div><h1>${greeting()}</h1><p class="muted" style="margin:0"><span data-live-date></span> · <span class="liveclock" data-live-time></span></p></div><button class="icon-btn" onclick="openSub('settings')">⚙️</button></div>
+  <div class="card" style="background:var(--accent-soft);border-color:transparent"><div class="row between"><div><div class="muted" style="color:var(--accent)">تا زمان هدف خواب</div><h2 id="live-sleep" style="color:var(--accent);margin-top:2px">${fmtMinsToHM(minutesUntil(state.profile.sleepTarget))}</h2></div><div style="font-size:2em">🌙</div></div></div>
+  <div class="card"><div class="row between"><div><b>پیشرفت امروز</b><div class="muted">${doneToday} کار انجام‌شده · ${sumFocusToday()} دقیقه فوکوس</div></div><div class="coin">🪙 ${r.coins}</div></div></div>
+  <div class="row wrap" style="margin-bottom:4px"><button class="btn btn-warn" style="flex:1;min-width:150px" onclick="openCantStart()">😵 نمی‌دونم از کجا شروع کنم</button></div>
+  <div class="grid2" style="margin-bottom:12px"><button class="btn btn-soft" onclick="openQuickThought()">💭 ثبت فکر</button><button class="btn btn-soft" onclick="openUrgeLog()">🌀 ثبت میل</button></div>
+  <div class="card"><div class="row between"><h2>کارهای مهم امروز</h2><span class="muted">${doneToday} انجام‌شده</span></div>${top3.length?top3.map(t=>taskRowMini(t)).join(''):`<div class="empty"><div class="big">✅</div>کاری برای امروز ثبت نشده</div>`}<button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="goto('tasks')">مشاهده همه کارها</button></div>`;
+  applyLanguage(); liveClock();
+}
+
+function renderMore(){
+  const el=document.getElementById('screen-more'); const r=ensureRewardState();
+  el.innerHTML=`<h1>بیشتر</h1><div class="card">
+  <div class="moretile" onclick="openSub('notes')"><div class="ic">🗒️</div><div><div style="font-weight:600">یادداشت‌ها</div><div class="muted" style="font-size:.85em">${state.notes.length} یادداشت</div></div></div>
+  <div class="moretile" onclick="openSub('plan')"><div class="ic">📅</div><div><div style="font-weight:600">برنامه ۳۰ روزه</div><div class="muted" style="font-size:.85em">روز ${planDayNumber()} از ۳۰</div></div></div>
+  <div class="moretile" onclick="openSub('progress')"><div class="ic">📈</div><div><div style="font-weight:600">پیشرفت</div></div></div><div class="moretile" onclick="openSub('timeline')"><div class="ic">🗓️</div><div><div style="font-weight:600">Timeline روزانه</div></div></div><div class="moretile" onclick="openSub('review')"><div class="ic">🪞</div><div><div style="font-weight:600">مرور روزانه و هفتگی</div></div></div>
+  <div class="moretile" onclick="openSub('games')"><div class="ic">🎮</div><div><div style="font-weight:600">بازی و پاداش</div><div class="muted" style="font-size:.85em">${r.xp} امتیاز · ${r.coins} سکه</div></div></div>
+  <div class="moretile" onclick="openSub('shop')"><div class="ic">🛍️</div><div><div style="font-weight:600">فروشگاه سکه</div><div class="muted" style="font-size:.85em">پت، تم و آیتم‌های قابل شخصی‌سازی</div></div></div>
+  <div class="moretile" onclick="openSub('guide')"><div class="ic">📚</div><div><div style="font-weight:600">راهنمای کامل</div><div class="muted" style="font-size:.85em">همه امکانات برنامه</div></div></div>
+  <div class="moretile" onclick="openSub('settings')"><div class="ic">⚙️</div><div><div style="font-weight:600">تنظیمات</div></div></div><div class="moretile" onclick="openSub('help')"><div class="ic">💛</div><div><div style="font-weight:600">کمک</div></div></div><div class="moretile" onclick="openAiInfo()"><div class="ic">✨</div><div><div style="font-weight:600">دستیار AI اختیاری</div><div class="muted" style="font-size:.85em">فقط با اجازه شما</div></div></div></div>
+  <div class="card"><h3>جستجو</h3><input type="text" id="search-box" placeholder="جستجو در یادداشت‌ها، افکار، کارها، خواب و عادت‌ها..."><div id="search-results" style="margin-top:10px"></div></div>`;
+  document.getElementById('search-box').addEventListener('input',e=>doSearch(e.target.value)); applyLanguage();
+}
+
+function renderSettings(){
+  ensureSettings(); const el=document.getElementById('screen-settings'),s=state.settings;
+  el.innerHTML=`<div class="row" style="gap:8px;margin-bottom:6px"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">تنظیمات</h1></div>
+  <div class="card"><h3>عمومی</h3><label class="field"><span>زبان / Language</span><select id="st-lang"><option value="fa" ${s.language==='fa'?'selected':''}>فارسی</option><option value="en" ${s.language==='en'?'selected':''}>English</option></select></label><label class="field"><span>پوسته</span><select id="st-theme"><option value="system" ${s.theme==='system'?'selected':''}>مطابق سیستم</option><option value="light" ${s.theme==='light'?'selected':''}>روشن</option><option value="dark" ${s.theme==='dark'?'selected':''}>تیره</option></select></label><label class="field"><span>اندازه متن</span><select id="st-font"><option value="sm" ${s.fontSize==='sm'?'selected':''}>کوچک</option><option value="md" ${s.fontSize==='md'?'selected':''}>متوسط</option><option value="lg" ${s.fontSize==='lg'?'selected':''}>بزرگ</option></select></label><label class="row" style="gap:8px"><input type="checkbox" id="st-sound" ${s.sound?'checked':''}> صدا</label><label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="st-vib" ${s.vibration?'checked':''}> لرزش</label></div>
+  <div class="card"><h3>ظاهر و تم</h3><div class="theme-preview" style="${s.themeImage?`background-image:url(${s.themeImage})`:''}"></div><label class="btn btn-soft btn-block" style="margin-top:10px">🖼️ انتخاب تصویر برای تم<input type="file" accept="image/*" style="display:none" onchange="loadThemeImage(this)"></label><button class="btn btn-ghost btn-block" onclick="clearThemeImage()">پاک کردن تصویر تم</button></div>
+  <div class="card"><h3>زمان‌ها</h3><p>ساعت ۰ تا ۲۳ و دقیقه ۰ تا ۵۹. مقدار نامعتبر ذخیره نمی‌شود.</p>${timeFields('st-wake',state.profile.wakeTarget)}${timeFields('st-sleep',state.profile.sleepTarget)}${timeFields('st-think-a',s.thinkStart)}${timeFields('st-think-b',s.thinkEnd)}</div>
+  <div class="card"><h3>ADHD / Focus</h3><div class="grid2"><label class="field"><span>فوکوس (دقیقه)</span><input type="number" id="st-focus" min="1" max="180" value="${s.focus}"></label><label class="field"><span>استراحت (دقیقه)</span><input type="number" id="st-brk" min="0" max="60" value="${s.brk}"></label></div><label class="field"><span>کارهای Home</span><input type="number" id="st-home" min="1" max="10" value="${state.homeQuickTasks||3}"></label></div>
+  <div class="card"><h3>عادت</h3><label class="field"><span>Delay پیش‌فرض (دقیقه)</span><input type="number" id="st-delay" min="1" max="60" value="${s.delayDefault}"></label></div>
+  <div class="card"><h3>اعلان‌ها 🔔</h3><label class="row"><input type="checkbox" id="st-notify-enabled" ${s.notifications.enabled?'checked':''}> فعال بودن اعلان‌ها</label><div class="grid2" style="margin-top:10px"><label class="field"><span>فکر کردن</span>${timeFields('st-not-think',s.notifications.thinkTime)}</label><label class="field"><span>خواب</span>${timeFields('st-not-sleep',s.notifications.sleepTime)}</label><label class="field"><span>بیداری</span>${timeFields('st-not-wake',s.notifications.wakeTime)}</label></div><label class="row"><input type="checkbox" id="st-not-think-on" ${s.notifications.think?'checked':''}> اعلان فکر کردن</label><label class="row" style="margin-top:8px"><input type="checkbox" id="st-not-sleep-on" ${s.notifications.sleep?'checked':''}> اعلان خواب</label><label class="row" style="margin-top:8px"><input type="checkbox" id="st-not-wake-on" ${s.notifications.wake?'checked':''}> اعلان بیداری</label><label class="field" style="margin-top:12px"><span>روزها</span><div class="row wrap" id="st-not-days">${[0,1,2,3,4,5,6].map(d=>`<span class="chip ${(s.notifications.days||[]).includes(d)?'active':''}" data-day="${d}">${['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'][d]}</span>`).join('')}</div></label><button class="btn btn-ghost btn-block" onclick="requestNotifications()">اجازه اعلان‌ها</button></div>
+  <div class="card"><h3>قفل خصوصی 🔐</h3><label class="row"><input type="checkbox" id="st-lock" ${s.lockEnabled?'checked':''}> قفل برنامه</label><label class="field" style="margin-top:10px"><span>زمان قفل بعد از خروج از برنامه</span><select id="st-lock-delay"><option value="0" ${Number(s.lockDelay)===0?'selected':''}>فوری</option><option value="60000" ${Number(s.lockDelay)===60000?'selected':''}>۱ دقیقه</option><option value="300000" ${Number(s.lockDelay)===300000?'selected':''}>۵ دقیقه</option><option value="900000" ${Number(s.lockDelay)===900000?'selected':''}>۱۵ دقیقه</option></select></label><p class="muted">برای بازکردن می‌توانی از PIN خود MindOff یا احراز هویت خود گوشی استفاده کنی.</p><button class="btn btn-soft btn-block" onclick="setupPin()">تنظیم/تغییر PIN</button><button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="unlockBiometric()">تست قفل گوشی / بیومتریک</button></div>
+  <div class="card"><h3>حریم خصوصی</h3><p>اطلاعات اصلی روی دستگاه می‌مانند مگر اینکه خودت آن‌ها را برای AI بفرستی.</p><button class="btn btn-soft btn-block" onclick="exportData()">Export</button><button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="openImport()">Import</button><button class="btn btn-danger btn-block" style="margin-top:8px" onclick="deleteAllData()">حذف کامل اطلاعات</button></div>
+  <button class="btn btn-primary btn-block" onclick="saveSettingsForm()">ذخیره تنظیمات</button>`;
+  document.querySelectorAll('#st-not-days .chip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('active'))); applyLanguage();
+}
+function saveSettingsForm(){
+  const s=state.settings; const lang=document.getElementById('st-lang').value; const wt=readTimeFields('st-wake','زمان هدف بیداری'),st=readTimeFields('st-sleep','زمان هدف خواب'),ta=readTimeFields('st-think-a','شروع زمان فکر کردن'),tb=readTimeFields('st-think-b','پایان زمان فکر کردن'); if(!wt||!st||!ta||!tb)return;
+  s.theme=document.getElementById('st-theme').value; s.language=lang;s.fontSize=document.getElementById('st-font').value;s.sound=document.getElementById('st-sound').checked;s.vibration=document.getElementById('st-vib').checked;s.focus=Math.max(1,Math.min(180,Number(document.getElementById('st-focus').value)||25));s.brk=Math.max(0,Math.min(60,Number(document.getElementById('st-brk').value)||5));state.homeQuickTasks=Math.max(1,Math.min(10,Number(document.getElementById('st-home').value)||3));s.delayDefault=Math.max(1,Math.min(60,Number(document.getElementById('st-delay').value)||10));state.profile.wakeTarget=wt;state.profile.sleepTarget=st;s.thinkStart=ta;s.thinkEnd=tb;
+  s.lockEnabled=document.getElementById('st-lock').checked;s.lockDelay=Number(document.getElementById('st-lock-delay').value)||0;if(s.lockEnabled&&window.Android?.hasPin&&!Android.hasPin()){toast('اول یک PIN تنظیم کن');setupPin();return;}const ns=s.notifications;ns.enabled=document.getElementById('st-notify-enabled').checked;ns.think=document.getElementById('st-not-think-on').checked;ns.sleep=document.getElementById('st-not-sleep-on').checked;ns.wake=document.getElementById('st-not-wake-on').checked;const nt=readTimeFields('st-not-think','اعلان فکر'),nsl=readTimeFields('st-not-sleep','اعلان خواب'),nw=readTimeFields('st-not-wake','اعلان بیداری');if(!nt||!nsl||!nw)return;ns.thinkTime=nt;ns.sleepTime=nsl;ns.wakeTime=nw;ns.days=[...document.querySelectorAll('#st-not-days .chip.active')].map(x=>Number(x.dataset.day));if(!ns.days.length){toast('حداقل یک روز را انتخاب کن');return;}save();if(window.Android?.setLockEnabled)Android.setLockEnabled(s.lockEnabled);if(window.Android?.setLockDelay)Android.setLockDelay(s.lockDelay);scheduleNotifications();applyTheme();render(currentScreen);applyLanguage();liveClock();beep();toast('تنظیمات ذخیره شد ✓');
+}
+
+/* Rewards / Shop */
+const PETS=[
+  {id:'cat',name:'گربه',emoji:'🐱',cost:90,sound:'میو میو میو 😺',line:'گربه داره میگه: فقط یه قدم کوچیک دیگه!'},
+  {id:'fox',name:'روباه',emoji:'🦊',cost:180,sound:'یپ یپ! 🦊',line:'روباه داره میگه: زرنگ‌بازی یعنی ساده شروع کردن.'},
+  {id:'owl',name:'جغد',emoji:'🦉',cost:320,sound:'هو هووو!',line:'جغد داره میگه: آروم، ولی ادامه‌دار.'},
+  {id:'robot',name:'ربات',emoji:'🤖',cost:550,sound:'بیپ بپ بپ!',line:'ربات داره میگه: مأموریت بعدی آماده‌ست!'},
+  {id:'dragon',name:'اژدهای کوچولو',emoji:'🐉',cost:900,sound:'غررر! 🔥',line:'اژدها داره میگه: امروزت ارزش یه شروع تازه رو داره.'}
+];
+const SHOP_ITEMS=[
+ {id:'neon',name:'تم Neon',emoji:'🌈',cost:140,kind:'theme'},
+ {id:'aurora',name:'تم Aurora',emoji:'🌌',cost:240,kind:'theme'},
+ {id:'stars',name:'افکت ستاره‌ای',emoji:'✨',cost:180,kind:'effect'},
+ {id:'focusbadge',name:'نشان Focus',emoji:'🎯',cost:220,kind:'badge'},
+ {id:'flowbadge',name:'نشان Flow',emoji:'🌊',cost:360,kind:'badge'}
+];
+function shopCost(base){return Math.round(base*(1+ensureRewardState().shopPrestige*.35));}
+function renderGames(){
+ const el=document.getElementById('screen-games'),r=ensureRewardState(),pet=PETS.find(p=>p.id===r.pet);el.innerHTML=`<div class="row" style="gap:8px;margin-bottom:10px"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">بازی و پاداش</h1></div>
+ <div class="hero"><div class="row between"><div><div style="opacity:.8">MindOff Arcade</div><div class="metric">${r.xp} امتیاز</div><div style="margin-top:7px" class="coin">🪙 ${r.coins} سکه</div></div><div class="avatar">🎮</div></div></div>
+ ${pet?`<div class="card" style="margin-top:12px"><div class="pet-scene"><div class="pet">${pet.emoji}</div><div class="pet-bubble"><b>${pet.sound}</b><br>${pet.line}</div></div><p style="margin-top:8px">پتت همین دور و بره و هر بار یه حرف مخصوص خودش می‌زنه 🐾</p></div>`:`<div class="card" style="margin-top:12px"><h3>یه پت بگیر 🐾</h3><p>پت‌ها از فروشگاه سکه خریداری می‌شن و داخل همین منو همراهتن.</p><button class="btn btn-primary btn-block" onclick="openSub('shop')">رفتن به فروشگاه</button></div>`}
+ <div class="card"><div class="row between"><div><b>🎁 جعبه جوایز</b><div class="muted">آیتم‌های بازشده: ${r.unlocks.length+r.ownedItems.length}</div></div><button class="btn btn-soft btn-sm" onclick="showRewards()">باز کردن</button></div></div>
+ <div class="gamegrid"><div class="gametile" onclick="startReactionGame()"><div class="emoji">⚡</div><strong>Pulse Rush</strong><small>واکنش سریع؛ ۲۰ ثانیه</small></div><div class="gametile" onclick="startSequenceGame()"><div class="emoji">🧩</div><strong>Pattern Pop</strong><small>الگوی درست رو پیدا کن</small></div></div><div id="game-area" style="margin-top:12px"></div>`;applyLanguage();
+}
+function startReactionGame(){clearInterval(gameTimer);let score=0,time=20;document.getElementById('game-area').innerHTML=`<div class="card"><div class="row between"><h3>Pulse Rush</h3><span class="tag" id="rtime">20s</span></div><div class="gameboard" id="reactionboard"></div><p>هدف بازی فقط سرگرمیه؛ هیچ سکه یا امتیازی از بازی نمی‌گیری.</p><div>رکورد این دور: <b id="rscore">0</b></div></div>`;const b=document.getElementById('reactionboard');function spawn(){b.innerHTML='';const t=document.createElement('button');t.className='target';t.textContent='⚡';t.style.left=(5+Math.random()*80)+'%';t.style.top=(5+Math.random()*70)+'%';t.onclick=()=>{score++;document.getElementById('rscore').textContent=score;beep();spawn()};b.appendChild(t)}spawn();gameTimer=setInterval(()=>{time--;document.getElementById('rtime').textContent=time+'s';if(time<=0){clearInterval(gameTimer);finishGame(score)}},1000)}
+function startSequenceGame(){clearInterval(gameTimer);const seq=Array.from({length:9},(_,i)=>i);let round=0,shown=[];document.getElementById('game-area').innerHTML=`<div class="card"><div class="row between"><h3>Pattern Pop</h3><span class="tag" id="pstatus">مرحله ۱</span></div><p>چند خانه برای یک لحظه روشن می‌شن؛ همون الگو رو تکرار کن.</p><div class="memorygrid" id="pattern-grid"></div><div class="muted" id="pattern-msg"></div></div>`;const g=document.getElementById('pattern-grid');seq.forEach(i=>{const c=document.createElement('button');c.className='memorycard';c.textContent='';c.dataset.i=i;c.onclick=()=>pick(Number(c.dataset.i));g.appendChild(c)});function next(){shown=[];const n=Math.min(2+round,6);while(shown.length<n){const x=Math.floor(Math.random()*9);if(!shown.includes(x))shown.push(x)};shown.forEach(i=>g.children[i].classList.add('open'));setTimeout(()=>shown.forEach(i=>g.children[i].classList.remove('open')),650)}function pick(i){if(!shown.length)return;const target=shown[0];if(i===target){g.children[i].classList.add('matched');shown.shift();if(!shown.length){round++;document.getElementById('pstatus').textContent='مرحله '+(round+1);if(round>=5){finishGame(round*3);return;}setTimeout(()=>{[...g.children].forEach(c=>c.classList.remove('matched'));next()},450)}}else{document.getElementById('pattern-msg').textContent='اشتباه؛ دوباره از همین‌جا شروع کن.';shown=[];setTimeout(()=>{document.getElementById('pattern-msg').textContent='';next()},500)}}next()}
+function showRewards(){const r=ensureRewardState();openSheet(`<h2>جعبه جوایز 🎁</h2><p>این بخش برای آیتم‌های ویژه‌ست. بازی‌ها فقط سرگرمی‌اند و پاداش اقتصادی نمی‌دن.</p>${r.unlocks.map(k=>`<div class="reward-item"><span>✨</span><div style="flex:1"><b>${esc(k)}</b><div class="muted">با امتیازهای واقعی برنامه باز شده</div></div><span>✓</span></div>`).join('')||'<div class="empty">هنوز چیزی باز نشده.</div>'}<button class="btn btn-primary btn-block" style="margin-top:12px" onclick="closeSheet()">بستن</button>`)}
+function renderShop(){const el=document.getElementById('screen-shop'),r=ensureRewardState(),pet=PETS.find(p=>p.id===r.pet);el.innerHTML=`<div class="row" style="gap:8px;margin-bottom:10px"><button class="icon-btn" onclick="backToMore()">→</button><h1 style="margin:0">فروشگاه سکه</h1></div><div class="card"><div class="row between"><div><b>فروشگاه · لول ${r.shopPrestige+1}</b><div class="muted">قیمت‌ها با هر لول کمی سخت‌تر می‌شن.</div><div style="margin-top:6px"><b>کیف پول</b><div class="coin" style="margin-top:6px">🪙 ${r.coins}</div></div></div><button class="icon-btn" onclick="shopHelp()">?</button></div></div><div class="banner">❓ راهنمای بالای صفحه رو بخون؛ این فروشگاه قراره لذت جمع‌کردن رو نگه داره، نه اینکه اذیتت کنه 😄</div><div class="shop-tabs"><button class="active" onclick="renderShopTab('pets')">🐾 پت‌ها</button><button onclick="renderShopTab('items')">🎨 آیتم‌ها</button><button onclick="renderShopTab('coins')">🪙 سکه</button></div><div id="shop-body"></div>`;renderShopTab('pets');applyLanguage()}
+
+function renderShopTab(tab){const box=document.getElementById('shop-body');if(!box)return;const r=ensureRewardState();if(tab==='coins'){box.innerHTML=`<div class="card"><h3>می‌خوای سریع‌تر خرید کنی؟</h3><p>اگر حوصله جمع‌کردن نداری، می‌تونی موجودی آزمایشی اضافه کنی. ولی ممکنه بخشی از لذت بازکردن آیتم‌ها رو از دست بدی 😉</p><div class="grid2"><button class="btn btn-soft" onclick="addCoins(100)">+۱۰۰</button><button class="btn btn-soft" onclick="addCoins(500)">+۵۰۰</button><button class="btn btn-soft" onclick="addCoins(1500)">+۱۵۰۰</button><button class="btn btn-soft" onclick="addCoins(5000)">+۵۰۰۰</button></div></div><div class="card"><h3>سکه رو خودت هم می‌تونی به دست بیاری</h3><p>انجام کارها، Focus، عادت‌ها، ثبت فکر، ثبت خواب، مرورها و پیشرفت برنامه روزانه بهت سکه می‌دن. بازی‌ها عمداً از چرخه پاداش حذف شدن.</p></div>${r.coins>0?`<button class="btn btn-ghost btn-block" onclick="addCoins(-r.coins)">پاک کردن موجودی</button>`:''}`;return}if(tab==='pets'){box.innerHTML=`<div class="pet-scene" style="margin-bottom:12px">${r.pet?`<div class="pet">${PETS.find(p=>p.id===r.pet)?.emoji||'🐾'}</div><div class="pet-bubble">${PETS.find(p=>p.id===r.pet)?.sound||''}<br>${PETS.find(p=>p.id===r.pet)?.line||''}</div>`:'<div style="text-align:center;padding:38px 10px;font-size:2.8em">🐾</div>'}</div><div class="shopgrid">${PETS.map(p=>{const owned=r.ownedPets.includes(p.id);const cost=shopCost(p.cost);return `<div class="shopitem ${owned?'':'locked'}"><div class="shopemoji">${p.emoji}</div><b>${p.name}</b><div class="muted" style="min-height:42px">${p.sound}<br>${p.line}</div><div class="row between" style="margin-top:8px"><span class="coin">🪙 ${cost}</span>${owned?`<button class="btn btn-sm ${r.pet===p.id?'btn-primary':'btn-soft'}" onclick="equipPet('${p.id}')">${r.pet===p.id?'در حال استفاده':'انتخاب'}</button>`:`<button class="btn btn-sm btn-soft" onclick="buyPet('${p.id}')">خرید</button>`}</div></div>`}).join('')}</div>`;return}box.innerHTML=`<div class="shopgrid">${SHOP_ITEMS.map(i=>{const owned=r.ownedItems.includes(i.id);const cost=shopCost(i.cost);return `<div class="shopitem"><div class="shopemoji">${i.emoji}</div><b>${i.name}</b><div class="muted">آیتم شخصی‌سازی</div><div class="row between" style="margin-top:8px"><span class="coin">🪙 ${cost}</span>${owned?'<span>✓</span>':`<button class="btn btn-sm btn-soft" onclick="buyShopItem('${i.id}')">خرید</button>`}</div></div>`}).join('')}</div><div class="card" style="margin-top:12px"><h3>همه‌چی رو گرفتی؟ 😎</h3><p>اگه همه پت‌ها و آیتم‌های این لول رو گرفتی، می‌تونی همه‌شون رو از حالت مالکیت خارج کنی و فروشگاه رو با لول بالاتر از نو شروع کنی. سکه و امتیازت می‌مونن، ولی خریدها دوباره چالش‌برانگیز می‌شن.</p><button class="btn btn-primary btn-block" onclick="prestigeShop()">شروع لول بعدی</button></div>`}
+function shopHelp(){openSheet(`<h2>❓ این فروشگاه چیه؟</h2><p>اینجا با سکه‌هایی که از کارهای واقعی داخل MindOff به دست میاری، می‌تونی پت، تم و آیتم‌های شخصی‌سازی بخری. اگر دلت نمی‌خواد صبر کنی، می‌تونی موجودی اضافه کنی؛ فقط حواست باشه خرید فوری ممکنه لذت جمع‌کردن رو کمتر کنه.</p><p>سکه از کارها، Focus، عادت‌ها، فکرها، خواب، مرورها و پیشرفت برنامه میاد؛ بازی‌ها عمداً سکه نمی‌دن.</p><button class="btn btn-primary btn-block" onclick="closeSheet()">فهمیدم 😎</button>`)}
+function addCoins(n){const r=ensureRewardState();r.coins=Math.max(0,r.coins+(Number(n)||0));save();renderShopTab('coins');toast(n>0?'سکه اضافه شد 🪙':'موجودی پاک شد');}
+function buyPet(id){const r=ensureRewardState(),p=PETS.find(x=>x.id===id);if(!p)return;const cost=shopCost(p.cost);if(r.ownedPets.includes(id)){equipPet(id);return}if(r.coins<cost){toast('سکه کافی نیست');return}r.coins-=cost;r.ownedPets.push(id);r.pet=id;save();beep();renderShopTab('pets');toast(p.name+' اومد پیشت 🐾')}
+function equipPet(id){const r=ensureRewardState();if(!r.ownedPets.includes(id))return;r.pet=id;save();renderShopTab('pets');beep()}
+function buyShopItem(id){const r=ensureRewardState(),i=SHOP_ITEMS.find(x=>x.id===id);if(!i)return;const cost=shopCost(i.cost);if(r.ownedItems.includes(id)){toast('قبلاً خریدیش');return}if(r.coins<cost){toast('سکه کافی نیست');return}r.coins-=cost;r.ownedItems.push(id);if(id==='neon')state.settings.rewardTheme='neon';save();applyTheme();renderShopTab('items');toast(i.name+' فعال شد ✨')}
+function prestigeShop(){const r=ensureRewardState();const allPets=r.ownedPets.length===PETS.length,allItems=r.ownedItems.length===SHOP_ITEMS.length;if(!allPets||!allItems){toast('برای لول بعد باید همه پت‌ها و آیتم‌های این لول رو گرفته باشی');return}if(!confirm('همه آیتم‌های این چرخه از حالت خرید خارج بشن و فروشگاه با لول بالاتر دوباره شروع بشه؟ امتیاز و سکه‌ات پاک نمی‌شن.'))return;r.shopPrestige++;r.ownedPets=[];r.ownedItems=[];r.pet=null;save();renderShopTab('items');toast('فروشگاه رفت لول '+(r.shopPrestige+1)+' 🔥')}
+
+/* AI */
+function openAiInfo(){
+ const cfg=window.Android?.getAiConfig?JSON.parse(Android.getAiConfig()||'{}'):{};openSheet(`<div class="row between"><h2>✨ مشاور AI</h2><button class="icon-btn" onclick="aiMenu()">⋮</button></div><p>این مشاور فقط وقتی کار می‌کنه که خودت یک توکن API اضافه کنی. اینترنت لازم است؛ بسته به سرویس و شبکه ممکن است VPN لازم باشد و اپ آن را خودکار فعال نمی‌کند.</p><div class="card"><h3>انتخاب سرویس</h3><div class="row wrap"><button class="chip ${cfg.provider==='openai'||!cfg.provider?'active':''}" onclick="setAiProvider('openai')">OpenAI</button><button class="chip ${cfg.provider==='gemini'?'active':''}" onclick="setAiProvider('gemini')">Gemini</button><button class="chip ${cfg.provider==='anthropic'?'active':''}" onclick="setAiProvider('anthropic')">Claude</button><button class="chip ${cfg.provider==='groq'?'active':''}" onclick="setAiProvider('groq')">Groq</button><button class="chip ${cfg.provider==='openrouter'?'active':''}" onclick="setAiProvider('openrouter')">OpenRouter</button></div><div id="ai-provider-body" style="margin-top:10px"></div></div><div class="card"><h3>🔗 گرفتن توکن</h3><p>هر لینک مستقیم به صفحه رسمی سرویس می‌ره؛ کنار هرکدوم راهنمای کوتاه هم هست.</p><div class="taskactions"><button class="btn btn-soft btn-sm" onclick="openUrl('https://platform.openai.com/api-keys')">OpenAI</button><button class="btn btn-soft btn-sm" onclick="openUrl('https://aistudio.google.com/apikey')">Gemini</button><button class="btn btn-soft btn-sm" onclick="openUrl('https://console.anthropic.com/settings/keys')">Claude</button><button class="btn btn-soft btn-sm" onclick="openUrl('https://console.groq.com/keys')">Groq</button><button class="btn btn-soft btn-sm" onclick="openUrl('https://openrouter.ai/settings/keys')">OpenRouter</button></div><button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="aiLinksGuide()">❓ راهنمای گرفتن توکن</button></div><div id="ai-chat-area"></div><button class="btn btn-primary btn-block" style="margin-top:10px" onclick="aiAnalyzeAll()">🧠 آنالیز تمام اطلاعات برنامه</button>`);setTimeout(()=>renderAiProviderBody(),50)}
+function setAiProvider(p){window._aiProvider=p;renderAiProviderBody()}
+function renderAiProviderBody(){const box=document.getElementById('ai-provider-body');if(!box)return;const cfg=window.Android?.getAiConfig?JSON.parse(Android.getAiConfig()||'{}'):{};const p=window._aiProvider||cfg.provider||'openai';window._aiProvider=p;const defaults={openai:'gpt-5-mini',gemini:'gemini-3.6-flash',anthropic:'claude-sonnet-4-5',groq:'openai/gpt-oss-120b',openrouter:'openai/gpt-5-mini'};box.innerHTML=`<label class="field"><span>مدل</span><input id="ai-model" value="${esc(cfg.model||defaults[p])}"></label><label class="field"><span>توکن API</span><input id="ai-token" type="password" placeholder="توکن را اینجا وارد کن"></label><label class="row" style="gap:8px;margin:8px 0"><input type="checkbox" id="ai-share-context" ${state.settings.aiShareContext?'checked':''}> اجازه استفاده از داده‌های MindOff برای شخصی‌سازی چت</label><button class="btn btn-primary btn-block" onclick="saveAiToken()">تأیید و شروع چت</button><div class="system-note" style="margin-top:8px">توکن در کد پروژه قرار نمی‌گیرد؛ در حافظه خصوصی Android ذخیره می‌شود. با این حال هیچ کلاینت موبایلی نمی‌تواند یک کلید API را به‌طور مطلق از استخراج‌شدن محافظت کند.</div>`}
+function saveAiToken(){const token=document.getElementById('ai-token').value.trim(),model=document.getElementById('ai-model').value.trim();state.settings.aiShareContext=!!document.getElementById('ai-share-context')?.checked;save();if(!token||!model){toast('توکن و مدل رو وارد کن');return}if(window.Android?.setAiConfig)Android.setAiConfig(window._aiProvider||'openai',model,token);renderAiChat();toast('مشاور آماده‌ست ✨')}
+function renderAiChat(){const box=document.getElementById('ai-chat-area');if(!box)return;box.innerHTML=`<div class="card" style="margin-top:12px"><div class="row between"><h3>گفت‌وگو</h3><span class="tag">Local-first</span></div><div class="ai-chat" id="ai-chat"><div class="ai-msg assistant">من برای کمک به برنامه‌ریزی، خردکردن کارها، بررسی فکرها و ساختن قدم بعدی اینجام. تشخیص پزشکی نمی‌دم و جای متخصص نیستم.</div></div><div class="row" style="margin-top:8px"><input id="ai-input" type="text" placeholder="هرچی می‌خوای از مشاورت بپرس..."><button class="btn btn-primary" onclick="sendAiMessage()">ارسال</button></div></div>`}
+function sendAiMessage(){const input=document.getElementById('ai-input');if(!input||!input.value.trim())return;const msg=input.value.trim(),chat=document.getElementById('ai-chat');chat.insertAdjacentHTML('beforeend',`<div class="ai-msg user">${esc(msg)}</div><div class="ai-msg assistant" id="ai-thinking">در حال دریافت پاسخ...</div>`);input.value='';const context=state.settings.aiShareContext?buildAiContext():{};const system=`You are MindOff Assistant. You are a self-management assistant, not a doctor. Never diagnose ADHD or any disease, never claim treatment, avoid emotional dependency, be practical and concise. Know that the app stores tasks, thoughts, notes, habits, sleep and progress locally. Use the supplied context only to personalize practical suggestions. User language: ${state.settings.language}.`;if(window.Android?.startAiChat)Android.startAiChat(window._aiProvider||'openai',msg,system,JSON.stringify(context));}
+function buildAiContext(){return{date:todayISO(),tasks:state.tasks.slice(-40),thoughts:state.thoughts.slice(-30),notes:state.notes.slice(-30),habits:state.habits.slice(-20),urgeLogs:state.urgeLogs.slice(-30),sleepLogs:state.sleepLogs.slice(-30),focusSessions:state.focusSessions.slice(-40),dailyReviews:state.dailyReviews.slice(-14),weeklyReviews:state.weeklyReviews.slice(-8),settings:{wakeTarget:state.profile.wakeTarget,sleepTarget:state.profile.sleepTarget,focus:state.settings.focus}}}
+window.aiNativeResult=function(ok,text){const el=document.getElementById('ai-thinking');if(el){el.textContent=text;el.className='ai-msg assistant'}else toast(text)};
+function aiAnalyzeAll(){const ok=confirm('برای این تحلیل، تمام داده‌هایی که خودت در MindOff وارد کرده‌ای — از جمله یادداشت‌ها، کارها، افکار، میل‌ها، خواب، عادت‌ها و پیشرفت — برای سرویس AI انتخاب‌شده ارسال می‌شوند. خارج از این درخواست، اپ آن‌ها را جای دیگری ارسال نمی‌کند. ادامه می‌دی؟');if(!ok)return;const context=buildAiContext();const system=`Analyze the user's MindOff data for patterns and practical self-management suggestions. Do not diagnose. Do not rate the person's worth or character. Highlight patterns, sleep/attention observations, recurring triggers, actionable next steps, and uncertainty. Keep it structured and useful. User language: ${state.settings.language}.`;if(window.Android?.startAiChat)Android.startAiChat(window._aiProvider||'openai','Give me a comprehensive but concise analysis of my MindOff data.',system,JSON.stringify(context));}
+function aiMenu(){openSheet(`<h2>تنظیمات مشاور</h2><button class="btn btn-danger btn-block" onclick="window.Android?.clearAiConfig?.();closeSheet();toast('توکن حذف شد')">حذف توکن</button><button class="btn btn-soft btn-block" style="margin-top:8px" onclick="closeSheet();openAiInfo()">تعویض سرویس/توکن</button>`)}
+function aiLinksGuide(){openSheet(`<h2>راهنمای توکن</h2><p><b>OpenAI:</b> وارد حساب شو، API Keys را باز کن و یک کلید بساز.</p><p><b>Gemini:</b> در Google AI Studio وارد API Keys شو و کلید Gemini بساز؛ طبق راهنمای فعلی گوگل، کلیدهای جدید به سمت authorization keys رفته‌اند.</p><p><b>Claude:</b> در Console بخش API Keys یک کلید بساز.</p><p><b>Groq:</b> در Groq Console بخش API Keys کلید بساز.</p><p><b>OpenRouter:</b> در Settings → Keys یک کلید بساز.</p><p class="system-note">توکن را با کسی به اشتراک نگذار و برای حساب‌های دارای هزینه، سقف مصرف/محدودیت مالی سرویس را تنظیم کن.</p><button class="btn btn-primary btn-block" onclick="closeSheet()">باشه</button>`)}
+function openUrl(url){if(window.Android?.openUrl)Android.openUrl(url);else window.open(url,'_blank')}
+
+/* Guide */
+function renderGuide(){const el=document.getElementById('screen-guide');el.innerHTML=`<div class="row" style="gap:8px;margin-bottom:6px"><button class="icon-btn" onclick="backToMore()">→</button><h1>راهنمای MindOff</h1></div><div class="card"><p>MindOff یک ابزار self-management برای مدیریت کارها، توجه، افکار، عادت‌ها، خواب و مرور پیشرفت است؛ تشخیص یا درمان پزشکی ارائه نمی‌دهد.</p><div class="guide-section"><h3>🏠 خانه</h3><p>وضعیت امروز، زمان زنده، خواب، کارهای مهم و Quick Actions را نشان می‌دهد.</p></div><div class="guide-section"><h3>✅ کارها</h3><p>کار بساز، اولویت بده، خردش کن، ۱۰ دقیقه شروع کن، Focus بگیر و هر مورد را جداگانه حذف کن.</p></div><div class="guide-section"><h3>🧠 ذهن</h3><p>فکر سریع، Thought Record، زمان فکر کردن و تبدیل قدم بعدی به Task.</p></div><div class="guide-section"><h3>🌱 عادت‌ها</h3><p>مدیریت وابستگی‌ها و رفتارهای تکراری، هدف‌گذاری، ثبت محرک‌ها، مکث و مرور پیشرفت؛ بدون سرزنش.</p></div><div class="guide-section"><h3>🌙 خواب</h3><p>هدف خواب/بیداری، ثبت خواب، کیفیت و یادآورها.</p></div><div class="guide-section"><h3>🎮 بازی و پاداش</h3><p>امتیاز از کارهای واقعی و Focus می‌آید. بازی‌ها برای سرگرمی‌اند و امتیاز/سکه تولید نمی‌کنند.</p></div><div class="guide-section"><h3>🛍️ فروشگاه</h3><p>سکه‌ها برای پت، تم و آیتم‌ها مصرف می‌شوند. با جمع‌آوری کامل می‌توانی لول فروشگاه را بالا ببری.</p></div><div class="guide-section"><h3>✨ AI</h3><p>اختیاری است. فقط با توکن خودت کار می‌کند و قبل از تحلیل همه داده‌ها تأیید می‌گیرد.</p></div><div class="guide-section"><h3>🔐 حریم خصوصی</h3><p>داده‌ها local-first هستند؛ Export/Import و App Lock در تنظیمات وجود دارد.</p></div><div class="guide-section"><h3>⚙️ تنظیمات</h3><p>زبان، تم سیستم/روشن/تیره، اندازه متن، صدا، لرزش، زمان‌ها، اعلان‌ها و زمان قفل را کنترل کن.</p></div></div>`;applyLanguage()}
+
+/* Reward hooks for real app actions (never games) */
+const _saveQuickThoughtV4=saveQuickThought; saveQuickThought=function(forThink){_saveQuickThoughtV4(forThink);award(3,2,'ثبت فکر + امتیاز و سکه 💭');};
+const _saveThoughtRecordV4=saveThoughtRecord; saveThoughtRecord=function(){_saveThoughtRecordV4();award(6,4,'بررسی فکر ثبت شد 🧠');};
+const _saveNoteFormV4=saveNoteForm; saveNoteForm=function(id){_saveNoteFormV4(id);if(!id)award(2,1,'یادداشت ثبت شد 🗒️');};
+const _saveSleepLogV4=saveSleepLog; saveSleepLog=function(){_saveSleepLogV4();award(4,3,'ثبت خواب + سکه 🌙');};
+const _saveHabitFormV4=saveHabitForm; saveHabitForm=function(){_saveHabitFormV4();award(2,1,'عادت جدید ثبت شد 🌱');};
+
+function renderSleep(){const el=document.getElementById('screen-sleep'),logs=[...state.sleepLogs].sort((a,b)=>b.date.localeCompare(a.date)),avgQ=logs.length?(logs.reduce((a,b)=>a+Number(b.quality),0)/logs.length).toFixed(1):'—';el.innerHTML=`<h1>خواب من</h1><div class="card"><h3>هدف‌ها</h3><div class="grid2"><label class="field"><span>زمان هدف خواب</span><input type="time" id="sl-target-bed" value="${state.profile.sleepTarget}"></label><label class="field"><span>زمان هدف بیداری</span><input type="time" id="sl-target-wake" value="${state.profile.wakeTarget}"></label></div><button class="btn btn-ghost btn-sm" onclick="saveSleepTargets()">ذخیره هدف‌ها</button></div><button class="btn btn-primary btn-block" style="margin-bottom:12px" onclick="openSleepLogForm()">🌙 ثبت خواب دیشب</button><div class="card"><div class="muted">میانگین کیفیت خواب</div><h2>${avgQ} از ۵</h2></div><div class="card"><h3>سابقه</h3>${logs.length?logs.slice(0,10).map(l=>`<div class="row between" style="padding:10px 0;border-bottom:1px solid var(--line);gap:8px"><div style="flex:1"><div>${fmtDate(l.date)}</div><div class="muted" style="font-size:.82em">${l.bedTime||'—'} تا ${l.wakeTime||'—'}</div></div><div class="starrow">${[1,2,3,4,5].map(n=>`<span class="${n<=l.quality?'star on':'star'}">★</span>`).join('')}</div><button class="btn btn-sm btn-danger" onclick="deleteSleepLog('${l.id}')">حذف</button></div>`).join(''):`<div class="empty"><div class="big">🌙</div>هنوز خوابی ثبت نشده</div>`}</div>`}
+
+/* delete individually: sleep + urge */
+function deleteSleepLog(id){if(!confirm('این ثبت خواب حذف بشه؟'))return;state.sleepLogs=state.sleepLogs.filter(x=>x.id!==id);save();render(currentScreen)}
+function deleteUrgeLog(id){if(!confirm('این ثبت میل حذف بشه؟'))return;state.urgeLogs=state.urgeLogs.filter(x=>x.id!==id);save();render(currentScreen)}

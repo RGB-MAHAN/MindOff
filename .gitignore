@@ -1,0 +1,32 @@
+# Gradle
+.gradle/
+build/
+app/build/
+gradle-app.setting
+
+# Local configuration file (do not commit)
+local.properties
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Keystores (never commit real signing keys)
+*.jks
+*.keystore
+
+# Log files
+*.log
+
+# APK/AAB output
+*.apk
+*.aab
+
+# OS
+Thumbs.db

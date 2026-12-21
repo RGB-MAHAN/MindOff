@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Simple seedling / step glyph placeholder. Replace with your own art anytime. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,30 C68,30 79,41 79,55 C79,66 71,75 60,78.5 L60,86 L48,86 L48,78.5 C37,75 29,66 29,55 C29,41 40,30 54,30 Z" />
+    <path
+        android:fillColor="#4C7360"
+        android:pathData="M54,42 C61,42 67,48 67,55 C67,61 62,66 56,67 L56,78 L52,78 L52,67 C46,66 41,61 41,55 C41,48 47,42 54,42 Z" />
+</vector>
