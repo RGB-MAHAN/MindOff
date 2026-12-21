@@ -216,7 +216,7 @@ canvas{width:100%; display:block;}
 /* ===================== STATE ===================== */
 const LS_KEY = 'qbq_state_v1';
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
-function todayISO(){return new Date().toISOString().slice(0,10);}
+function todayISO(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function nowHM(){const d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');}
 
 function defaultState(){
@@ -231,18 +231,23 @@ function defaultState(){
   };
 }
 let state = load();
+function normalizeState(parsed){
+  const base=defaultState(), saved=parsed&&typeof parsed==='object'?parsed:{};
+  const merged=Object.assign(base,saved,{
+    profile:Object.assign({},base.profile,saved.profile||{}),
+    settings:Object.assign({},base.settings,saved.settings||{},{notifications:Object.assign({},base.settings.notifications,(saved.settings||{}).notifications||{},{days:((saved.settings||{}).notifications||{}).days||[0,1,2,3,4,5,6]})}),
+    rewards:Object.assign({},base.rewards,saved.rewards||{})
+  });
+  ['tasks','thoughts','thinkQueue','habits','urgeLogs','sleepLogs','notes','focusSessions','dailyReviews','weeklyReviews'].forEach(k=>{if(!Array.isArray(merged[k]))merged[k]=[];});
+  return merged;
+}
 function load(){
-  try{ const raw = localStorage.getItem(LS_KEY); if(!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return Object.assign(defaultState(), parsed, {
-      profile:Object.assign(defaultState().profile, parsed.profile||{}),
-      settings:Object.assign(defaultState().settings, parsed.settings||{}, {notifications:Object.assign(defaultState().settings.notifications, (parsed.settings||{}).notifications||{}, {days:((parsed.settings||{}).notifications||{}).days||[0,1,2,3,4,5,6]})}), rewards:Object.assign(defaultState().rewards, parsed.rewards||{})
-    });
-  }catch(e){ return defaultState(); }
+  try{ const raw=localStorage.getItem(LS_KEY); return raw?normalizeState(JSON.parse(raw)):defaultState(); }
+  catch(e){ return defaultState(); }
 }
 function save(){ try{ const json=JSON.stringify(state); localStorage.setItem(LS_KEY,json); if(window.Android&&Android.saveState) Android.saveState(json); }catch(e){ toast('ذخیره‌سازی ناموفق بود'); } }
 function loadNativeState(){ try{ if(window.Android&&Android.loadState){const raw=Android.loadState(); if(raw){return JSON.parse(raw);}} }catch(e){} return null; }
-{ const native=loadNativeState(); if(native){ state=Object.assign(defaultState(),native,{profile:Object.assign(defaultState().profile,native.profile||{}),settings:Object.assign(defaultState().settings,native.settings||{}, {notifications:Object.assign(defaultState().settings.notifications,(native.settings||{}).notifications||{}, {days:((native.settings||{}).notifications||{}).days||[0,1,2,3,4,5,6]})}),rewards:Object.assign(defaultState().rewards,native.rewards||{})}); } }
+{ const native=loadNativeState(); if(native){ state=normalizeState(native); } }
 function award(xp,coins,msg){ state.rewards=state.rewards||{coins:0,xp:0,unlocks:[],gamesPlayed:0}; state.rewards.xp+=xp; state.rewards.coins+=coins; const thresholds=[[50,'theme-neon'],[120,'game-memory'],[250,'badge-focus'],[500,'badge-flow']]; thresholds.forEach(([n,k])=>{if(state.rewards.xp>=n&&!state.rewards.unlocks.includes(k)){state.rewards.unlocks.push(k);toast('باز شد! ✨');}}); save(); if(msg) toast(msg); }
 function validateHM(h,m,label){h=Number(h);m=Number(m); if(!Number.isInteger(h)||!Number.isInteger(m)||h<0||h>23||m<0||m>59){toast(label+': ساعت باید ۰ تا ۲۳ و دقیقه ۰ تا ۵۹ باشد');return null;} return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
 function timeFields(id,value){const [h,m]=(value||'00:00').split(':'); return `<div class="timepair"><label class="field"><span>ساعت</span><input inputmode="numeric" type="number" min="0" max="23" id="${id}-h" value="${Number(h)}"></label><label class="field"><span>دقیقه</span><input inputmode="numeric" type="number" min="0" max="59" id="${id}-m" value="${Number(m)}"></label></div>`;}
@@ -931,6 +936,7 @@ function openHabitForm(id=null){
  <option value="فضای دیجیتال" ${h.category==='فضای دیجیتال'?'selected':''}>فضای دیجیتال و شبکه‌های اجتماعی</option>
  <option value="بازی" ${h.category==='بازی'?'selected':''}>بازی و سرگرمی دیجیتال</option>
  <option value="نیکوتین" ${h.category==='نیکوتین'?'selected':''}>نیکوتین و دخانیات</option>
+ <option value="کافئین" ${h.category==='کافئین'?'selected':''}>کافئین و نوشیدنی‌های محرک</option>
  <option value="قمار" ${h.category==='قمار'?'selected':''}>قمار و شرط‌بندی</option>
  <option value="الکل" ${h.category==='الکل'?'selected':''}>مصرف الکل</option>
  <option value="خرید" ${h.category==='خرید'?'selected':''}>خرید و هزینه‌کرد</option>
@@ -939,6 +945,8 @@ function openHabitForm(id=null){
  <option value="دارو" ${h.category==='دارو'?'selected':''}>مصرف نادرست دارو</option>
  <option value="کار" ${h.category==='کار'?'selected':''}>کار و بهره‌وری افراطی</option>
  <option value="ورزش" ${h.category==='ورزش'?'selected':''}>ورزش و تمرین افراطی</option>
+ <option value="وابستگی عاطفی" ${h.category==='وابستگی عاطفی'?'selected':''}>وابستگی عاطفی و روابط</option>
+ <option value="رفتار تکراری" ${h.category==='رفتار تکراری'?'selected':''}>رفتارهای تکراری و اجباری</option>
  <option value="سایر" ${!h.category||h.category==='سایر'?'selected':''}>سایر رفتارها و وابستگی‌ها</option></select></label>
  <label class="field"><span>هدف اصلی</span><select id="hf-goal">
  <option value="reduce" ${h.goalMode==='reduce'?'selected':''}>کاهش تدریجی</option>
@@ -997,18 +1005,20 @@ function startDelayTimer(logId, minutes){
       <h3>در این مدت می‌تونی:</h3>
       <div id="delay-tip">${DELAY_TIPS[0]}</div>
     </div>
-    <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="stopDelayEarly('${logId}', ${minutes})">همین الان بررسی کن</button>
+    <button class="btn btn-ghost btn-block" style="margin-top:10px" onclick="stopDelayEarly('${logId}', window.__mindOffDelayElapsed ? window.__mindOffDelayElapsed() : 0)">همین الان بررسی کن</button>
   `);
   let tipIdx=0;
+  const startedAt=Date.now();
+  window.__mindOffDelayElapsed=()=>Math.min(minutes,Math.max(0,Math.floor((Date.now()-startedAt)/60000)));
   clearInterval(habitDelayTimer);
   habitDelayTimer = setInterval(()=>{
     secLeft--;
     const numEl = document.getElementById('delay-num'); if(numEl) numEl.textContent = fmtSec(secLeft);
     if(secLeft%20===0){ tipIdx=(tipIdx+1)%DELAY_TIPS.length; const tipEl=document.getElementById('delay-tip'); if(tipEl) tipEl.textContent = DELAY_TIPS[tipIdx]; }
-    if(secLeft<=0){ clearInterval(habitDelayTimer); beep(); vibrate([60,40,60]); askStillCrave(logId, minutes); }
+    if(secLeft<=0){ clearInterval(habitDelayTimer); window.__mindOffDelayElapsed=null; beep(); vibrate([60,40,60]); askStillCrave(logId, minutes); }
   }, 1000);
 }
-function stopDelayEarly(logId, minutesUsed){ clearInterval(habitDelayTimer); askStillCrave(logId, Number(minutesUsed)||0); }
+function stopDelayEarly(logId, minutesUsed){ clearInterval(habitDelayTimer); window.__mindOffDelayElapsed=null; askStillCrave(logId, Math.max(0,Number(minutesUsed)||0)); }
 function askStillCrave(logId, minutesUsed){
   openSheet(`
     <h2>هنوز این میل رو داری؟</h2>
